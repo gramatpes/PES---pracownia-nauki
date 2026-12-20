@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PES · Pracownia Nauki</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #15803d;
+      --ok-bg: rgba(22, 163, 74, 0.14);
+      --err: #b91c1c;
+      --err-bg: rgba(220, 38, 38, 0.14);
+      --warn: #b45309;
+      --warn-bg: rgba(217, 119, 6, 0.16);
+    }
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.15);
+      --err: #f87171;
+      --err-bg: rgba(248, 113, 113, 0.15);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .subcard {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b1120;
+    }
+    html:not(.dark) .btn-primary { color: #ffffff; }
+    .btn-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .btn-danger {
+      background: var(--err-bg);
+      border-color: var(--err);
+      color: var(--err);
+    }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-key {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .opt-ok { background: var(--ok-bg) !important; border-color: var(--ok) !important; }
+    .opt-err { background: var(--err-bg) !important; border-color: var(--err) !important; }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 40;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 85vw;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .drawer.open { transform: translateX(0); }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Tło i wysuwane menu boczne -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="drawer" class="drawer" aria-label="Menu nawigacji">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div>
+        <div style="font-size:15px;font-weight:800;">PES · Pracownia Nauki</div>
+        <div style="font-size:11px;color:var(--muted);">Anestezjologia i Intensywna Terapia</div>
+      </div>
+      <button type="button" id="btn-close-drawer" class="btn btn-sm" aria-label="Zamknij menu">✕</button>
+    </div>
+    <button type="button" class="nav-item active" data-view="overview"><span>🏠 Przegląd / Quiz</span></button>
+    <button type="button" class="nav-item" data-view="chapters"><span>📚 Działy i zagadnienia</span></button>
+    <button type="button" class="nav-item" data-view="cem"><span>🗓️ Harmonogram CEM (1–10)</span></button>
+    <button type="button" class="nav-item" data-view="backup"><span>💾 Kopia zapasowa i reset</span></button>
+    <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
+      Baza: 146 atomowych pytań CEM<br />
+      Larsen wyd. 11 (R1–R4) + PTAiIT 2025
+    </div>
+  </aside>
+
+  <!-- Górny pasek aplikacji -->
+  <header style="position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--border);">
+    <div style="max-width:960px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" id="btn-open-drawer" class="btn btn-sm" aria-label="Otwórz menu">☰ Menu</button>
+        <div>
+          <div style="font-size:15px;font-weight:800;line-height:1.2;">PES · Pracownia Nauki</div>
+          <div id="header-sub" style="font-size:11px;color:var(--muted);">Atomowy CEM · SRS</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" id="btn-quick-save" class="btn btn-sm" title="Zapisz postęp">💾 Zapisz</button>
+        <button type="button" id="btn-theme" class="btn btn-sm" title="Zmień motyw">☀️ / 🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Główna zawartość -->
+  <main style="max-width:960px;margin:0 auto;padding:14px;">
+    <!-- Górne statystyki -->
+    <section id="stats-bar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-bottom:14px;">
+      <div class="card" style="padding:11px 13px;">
+        <div style="font-size:11px;color:var(--muted);font-weight:600;">Zrobione odpowiedzi</div>
+        <div id="stat-done" style="font-size:20px;font-weight:800;">0</div>
+      </div>
+      <div class="card" style="padding:11px 13px;">
+        <div style="font-size:11px;color:var(--muted);font-weight:600;">Skuteczność</div>
+        <div id="stat-pct" style="font-size:20px;font-weight:800;color:var(--accent);">0%</div>
+      </div>
+      <div class="card" style="padding:11px 13px;">
+        <div style="font-size:11px;color:var(--muted);font-weight:600;">Błędne / Nie wiem</div>
+        <div id="stat-err" style="font-size:20px;font-weight:800;color:var(--err);">0</div>
+      </div>
+      <div class="card" style="padding:11px 13px;">
+        <div style="font-size:11px;color:var(--muted);font-weight:600;">Ostatni zapis</div>
+        <div id="stat-saved" style="font-size:14px;font-weight:800;margin-top:4px;color:var(--muted);">—</div>
+      </div>
+    </section>
+
+    <!-- WIDOK 1: PRZEGLĄD (EKRAN STARTOWY / QUIZ) -->
+    <section id="view-overview">
+      <div id="quiz-card" class="card" style="padding:16px;"></div>
+    </section>
+
+    <!-- WIDOK 2: DZIAŁY I ZAGADNIENIA -->
+    <section id="view-chapters" style="display:none;">
+      <div class="card" style="padding:16px;margin-bottom:12px;">
+        <h2 style="margin:0 0 4px;font-size:18px;font-weight:800;">Działy i zagadnienia</h2>
+        <p style="margin:0;font-size:13px;color:var(--muted);">Każdy rozdział uruchamiasz oddzielnie. Możesz też odroczyć wybrany dział na 30 dni (zostanie wyłączony z powtórek i zbiorczej puli nowych pytań).</p>
+      </div>
+      <div id="chapters-list" style="display:grid;gap:12px;"></div>
+    </section>
+
+    <!-- WIDOK 3: HARMONOGRAM CEM (1–10) -->
+    <section id="view-cem" style="display:none;">
+      <div class="card" style="padding:16px;margin-bottom:12px;">
+        <h2 style="margin:0 0 4px;font-size:18px;font-weight:800;">Harmonogram CEM (10 bloków)</h2>
+        <p style="margin:0;font-size:13px;color:var(--muted);">Kliknij blok, aby rozwinąć lub zwinąć zagadnienia z programu specjalizacji AiIT i odhaczać postęp.</p>
+      </div>
+      <div id="cem-list" style="display:grid;gap:10px;"></div>
+    </section>
+
+    <!-- WIDOK 4: KOPIA ZAPASOWA I RESET -->
+    <section id="view-backup" style="display:none;">
+      <div class="card" style="padding:16px;display:grid;gap:14px;">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:18px;font-weight:800;">Kopia zapasowa i zarządzanie danymi</h2>
+          <p style="margin:0;font-size:13px;color:var(--muted);">Postępy zapisują się lokalnie w przeglądarce (`localStorage`). Regularnie pobieraj kopię zapasową JSON.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button type="button" id="btn-backup-save" class="btn btn-primary">💾 Zapisz postęp teraz</button>
+          <button type="button" id="btn-backup-export" class="btn">⬇️ Eksportuj JSON (pes-study-backup.json)</button>
+          <label class="btn" style="cursor:pointer;">
+            ⬆️ Importuj JSON
+            <input type="file" id="input-backup-import" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+        <div id="backup-msg" style="font-size:13px;color:var(--muted);"></div>
+        <div style="padding-top:12px;border-top:1px solid var(--border);">
+          <div style="font-size:14px;font-weight:800;margin-bottom:6px;color:var(--err);">Strefa resetu</div>
+          <p style="margin:0 0 10px;font-size:12px;color:var(--muted);">Wyzeruje wszystkie statystyki, historię SRS, odroczenia i odhaczenia w harmonogramie CEM.</p>
+          <div id="reset-controls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" id="btn-reset-arm" class="btn btn-danger">🗑️ Wyzeruj postępy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'pes_pracownia_nauki_v3';
+      var SRS_INTERVALS = [1, 3, 7, 14, 30];
+
+      // Definicja oddzielnych rozdziałów
+      var CHAPTERS = [
+        { key: 'R1', short: 'Rozdział 1', title: 'Larsen · Rozdział 1 (Teorie znieczulenia)', subtitle: 'Teorie znieczulenia ogólnego i mechanizmy działania anestetyków (s. 3–7)' },
+        { key: 'R2', short: 'Rozdział 2', title: 'Larsen · Rozdział 2 (Farmakokinetyka)', subtitle: 'Farmakokinetyka dla anestezjologów (s. 9–16)' },
+        { key: 'R3', short: 'Rozdział 3', title: 'Larsen · Rozdział 3 (Anestetyki wziewne)', subtitle: 'Anestetyki wziewne (s. 17–43)' },
+        { key: 'R4', short: 'Rozdział 4', title: 'Larsen · Rozdział 4 (Anestetyki dożylne i BZD)', subtitle: 'Anestetyki dożylne, benzodiazepiny i neuroleptyki (s. 45–64)' },
+        { key: 'PED', short: 'Pediatria', title: 'Pediatria i neonatologia (PTAiIT 2025)', subtitle: 'Kliniczne standardy anestezjologii dziecięcej' }
+      ];
+
+      // 10-blokowy harmonogram CEM
+      var CEM_BLOCKS = [
+        { id: 'CEM-01', title: 'Blok 1 · Podstawy fizjologii, farmakologii i mechanizmy znieczulenia', items: ['Teorie znieczulenia i kanały jonowe (Larsen R1)', 'Farmakokinetyka, modele kompartmentowe i CSHT (Larsen R2)', 'Równowaga kwasowo-zasadowa i elektrolitowa'] },
+        { id: 'CEM-02', title: 'Blok 2 · Anestetyki wziewne, dożylne, opioidy i zwiotczające', items: ['Anestetyki wziewne, MAC, N2O i ksenon (Larsen R3)', 'Anestetyki dożylne, BZD, flumazenil, droperidol (Larsen R4)', 'Opioidy i leki zwiotczające mięśnie (monitorowanie TOF)'] },
+        { id: 'CEM-03', title: 'Blok 3 · Drogi oddechowe, wentylacja i aparat do znieczulenia', items: ['Trudne drogi oddechowe (wytyczne DAS/PTAiIT)', 'Wentylacja ochronna płuc i kapnografia', 'Budowa aparatu do znieczulenia i układy oddechowe'] },
+        { id: 'CEM-04', title: 'Blok 4 · Znieczulenie regionalne i leczenie bólu', items: ['Leki znieczulenia miejscowego i toksyczność LAST', 'Blokady centralne (pp, zzo) i antykoagulacja', 'Blokady nerwów obwodowych pod kontrolą USG'] },
+        { id: 'CEM-05', title: 'Blok 5 · Kardiologia, kardioanestezja i wstrząs', items: ['Monitorowanie hemodynamiczne i leki wazoaktywne', 'Wstrząs kardiogenny, hipowolemiczny, septyczny i anafilaktyczny', 'Znieczulenie pacjenta z ChNS i wadami zastawkowymi'] },
+        { id: 'CEM-06', title: 'Blok 6 · Neuroanestezja i urazy czaszkowo-mózgowe', items: ['Fizjologia krążenia mózgowego, ICP i CPP', 'Postępowanie w ciężkim TBI i krwawieniu podpajęczynówkowym', 'Rozpoznawanie śmierci mózgu'] },
+        { id: 'CEM-07', title: 'Blok 7 · Anestezja położnicza i ginekologiczna', items: ['Fizjologia ciąży i znieczulenie do cięcia cesarskiego', 'Stan przedrzucawkowy, rzucawka i krwotok położniczy', 'Analgezja porodu siłami natury'] },
+        { id: 'CEM-08', title: 'Blok 8 · Anestezja pediatryczna i neonatologiczna', items: ['Odrębności dróg oddechowych i płynoterapii u dzieci (PTAiIT 2025)', 'cRSI, natlenianie bezdechowe i głodzenie przedoperacyjne', 'Resuscytacja noworodka i dziecka'] },
+        { id: 'CEM-09', title: 'Blok 9 · Intensywna terapia: sepsa, ARDS, nerki, żywienie', items: ['Sepsa i wstrząs septyczny (SSC)', 'ARDS, wentylacja mechaniczna i ECMO', 'AKI, techniki nerkozastępcze (CRRT) i żywienie kliniczne'] },
+        { id: 'CEM-10', title: 'Blok 10 · Stany nagłe, toksykologia, transfuzjologia i prawo', items: ['Masywny krwotok, koagulopatia i gospodarka krwią', 'Hipertermia złośliwa, PRIS i ciężkie zatrucia', 'Aspekty prawne, zgoda i dokumentacja medyczna'] }
+      ];
+
+      // Pomocnik budujący obiekty pytań (oszczędza miejsce i eliminuje literówki)
+      function q(id, chapter, section, question, a, b, c, d, e, correct, explanation, source) {
+        return {
+          id: id,
+          chapter: chapter,
+          section: section,
+          question: question,
+          options: { A: a, B: b, C: c, D: d, E: e },
+          correct: correct,
+          explanation: explanation,
+          source: source
+        };
+      }
+
+      // PEŁNA BAZA 146 ATOMOWYCH PYTAŃ CEM (R1: 24, R2: 27, R3: 58, R4: 32, PED: 5)
+      var QUESTIONS = [
+        // ==================== ROZDZIAŁ 1 (24 pytania) ====================
+        q('L1-A-01','R1','1.1 Cele znieczulenia ogólnego','Jak działające obwodowo środki zwiotczające mięśnie wpływają na świadomość pacjenta?',
+          'Nie wywierają wpływu na świadomość','Znoszą reakcje autonomiczne na ból','Pogłębiają utratę świadomości w korze mózgowej','Zapewniają analgezję trzewną','Wywołują niepamięć następczą bez utraty świadomości',
+          'A','Obwodowe środki zwiotczające nie wpływają na świadomość — znoszą jedynie reakcje ruchowe, co utrudnia kliniczną ocenę wybudzenia.','Larsen, wyd. 11, rozdz. 1.1, s. 3'),
+        q('L1-A-02','R1','1.1 Cele znieczulenia ogólnego','Którą składową znieczulenia ogólnego można bezpośrednio i obiektywnie monitorować za pomocą stymulatora nerwów?',
+          'Stopień analgezji trzewnej','Stopień zwiotczenia mięśni','Głębokość utraty świadomości','Poziom niepamięci śródoperacyjnej','Zahamowanie reakcji neuroendokrynnych',
+          'B','Stopień zwiotczenia mięśni można kontrolować stymulatorem nerwów, natomiast stopnia utraty świadomości nie da się bezpośrednio zmierzyć.','Larsen, wyd. 11, rozdz. 1.1, s. 3'),
+        q('L1-A-03','R1','1.2.1 Definicja stanu znieczulenia','Jakiego ważnego elementu znieczulenia ogólnego NIE zapewniają barbiturany?',
+          'Zmniejszenia aktywności kory mózgowej','Zależnego od dawki tłumienia EEG','Działania przeciwbólowego (analgezji)','Odwracalnej depresji OUN','Utraty świadomości',
+          'C','Barbiturany wywołują stan znieczulenia (sen), ale nie mają działania przeciwbólowego.','Larsen, wyd. 11, rozdz. 1.2.1, s. 4'),
+        q('L1-A-04','R1','1.2.2 Stężenie skuteczne EC50 / IC50','Co opisuje parametr IC50 w ocenie działania anestetyku?',
+          'Stężenie powodujące zahamowanie przewodnictwa w aksonie','Efektywne stężenie wywołujące sen u 95% pacjentów','Minimalne stężenie pęcherzykowe anestetyku wziewnego','Efektywne stężenie hamujące określoną reakcję u 50% pacjentów','Stężenie powodujące pełne zwiotczenie mięśni u 50% pacjentów',
+          'D','IC50 (inhibitory concentration) to efektywne stężenie hamujące określoną reakcję u 50% pacjentów (IC95 – u 95%).','Larsen, wyd. 11, rozdz. 1.2.2, s. 4'),
+        q('L1-A-05','R1','1.2.2 Ilościowa ocena głębokości znieczulenia','Dlaczego parametr EC50 musi być określany osobno dla każdego komponentu znieczulenia?',
+          'EC50 można wyznaczyć wyłącznie dla anestetyków wziewnych','EC50 zależy wyłącznie od masy ciała pacjenta','EC50 nie odnosi się do utraty świadomości','Wszystkie reakcje organizmu ustają przy tym samym stężeniu','Poszczególne komponenty znieczulenia wymagają odmiennych stężeń skutecznych',
+          'E','Utrata świadomości, stłumienie EEG, reakcje somatyczne, hemodynamiczne i neuroendokrynne wymagają różnych stężeń skutecznych anestetyku.','Larsen, wyd. 11, rozdz. 1.2.2, s. 4'),
+        q('L1-A-06','R1','1.2.2 Minimalne stężenie pęcherzykowe (MAC)','Co jest najważniejszą wadą pojęcia MAC jako miary siły działania znieczulającego?',
+          'Można je stosować wyłącznie do anestetyków wziewnych, a nie dożylnych','Nie wykazuje korelacji z rozpuszczalnością w lipidach','Dotyczy wyłącznie podtlenku azotu i ksenonu','Wymaga inwazyjnego pomiaru stężenia leku w mózgu','Odnosi się do 95%, a nie 50% pacjentów',
+          'A','MAC dotyczy wyłącznie anestetyków wziewnych (stężenie w pęcherzykach płucnych) i nie może być używane dla anestetyków dożylnych.','Larsen, wyd. 11, rozdz. 1.2.2, s. 4'),
+        q('L1-A-07','R1','1.3 Kora mózgowa i EEG','O czym świadczy fakt, że różne anestetyki ogólne wywołują odmienne zmiany w zapisie EEG?',
+          'Anestetyki nie oddziałują na korę mózgową','Poszczególne anestetyki mają odmienne mechanizmy działania','Tylko anestetyki wziewne wpływają na aktywność kory','Zmiany w EEG nie zależą od stężenia anestetyku','Wszystkie anestetyki działają w jednym wspólnym miejscu w pniu mózgu',
+          'B','Wyraźne różnice w zmianach aktywności EEG między poszczególnymi anestetykami przemawiają za odmiennymi mechanizmami ich działania.','Larsen, wyd. 11, rozdz. 1.3, s. 4'),
+        q('L1-A-08','R1','1.3 Wzgórze','Jaki wpływ na drogi czuciowe rogu tylnego i jąder siatkowatych wzgórza wywierają lotne anestetyki, N2O i barbiturany?',
+          'Skrócenie latencji i wzrost amplitudy','Całkowity brak wpływu na przewodnictwo we wzgórzu','Zależny od dawki wzrost latencji i zmniejszenie amplitudy','Wyłącznie wzrost amplitudy bez zmiany latencji','Wzrost latencji wyłącznie przy podaniu barbituranów',
+          'C','Lotne anestetyki, N2O i anestetyki i.v. (w tym barbiturany) powodują zależny od dawki wzrost latencji oraz zmniejszenie amplitudy w drogach czuciowych wzgórza.','Larsen, wyd. 11, rozdz. 1.3, s. 4'),
+        q('L1-A-09','R1','1.3 Rdzeń kręgowy','W której warstwie rogów tylnych rdzenia kręgowego (biorącej udział w integracji bodźców) anestetyki najsilniej hamują aktywność komórek?',
+          'Warstwie II','Warstwie I','Warstwie IX','Warstwie V','Warstwie VIII',
+          'D','Anestetyki zależnie od dawki hamują spontaniczną i wywołaną aktywność komórek rogów tylnych rdzenia, przede wszystkim w warstwie V.','Larsen, wyd. 11, rozdz. 1.3, s. 4'),
+        q('L1-A-10','R1','1.4.1 Pobudliwość neuronów','W jaki sposób anestetyki mogą upośledzać pobudliwość motorycznych neuronów rdzeniowych i neuronów korowych?',
+          'Wywołują trwałą depolaryzację błony spoczynkowej','Blokują przewodzenie już wyzwolonego potencjału w aksonie','Podwyższają próg wyzwalania potencjału czynnościowego','Znoszą potencjał spoczynkowy do zera','Wzmacniają potencjał spoczynkowy błony (hiperpolaryzacja)',
+          'E','Anestetyki mogą wzmacniać potencjał spoczynkowy (hiperpolaryzacja), tłumiąc wyzwalanie potencjału czynnościowego, bez wpływu na sam próg wyzwalania ani przewodzenie.','Larsen, wyd. 11, rozdz. 1.4.1, s. 5'),
+        q('L1-A-11','R1','1.4.2 Funkcje synaptyczne vs przewodnictwo','Co wymaga NIŻSZYCH stężeń anestetyku ogólnego i ma kluczowe znaczenie dla stanu znieczulenia?',
+          'Wpływ na aktywność synaptyczną','Osłabienie przewodnictwa w aksonie','Zatrzymanie potencjału czynnościowego w mięśniu','Blokada potencjałozależnych kanałów sodowych','Blokada potencjałozależnych kanałów potasowych',
+          'A','Wpływ na aktywność synaptyczną zachodzi w stężeniach o wiele niższych niż osłabienie przewodnictwa aksonalnego i jest kluczowy dla znieczulenia.','Larsen, wyd. 11, rozdz. 1.4.2, s. 5'),
+        q('L1-A-12','R1','1.4.2 Działanie postsynaptyczne','Jak większość stosowanych anestetyków wpływa postsynaptycznie na odpowiedź elektrofizjologiczną na GABA?',
+          'Całkowicie blokuje reakcję na GABA','Wzmaga reakcję na GABA','Zamienia działanie GABA z hamującego na pobudzające','Hamuje wiązanie GABA wyłącznie w rdzeniu kręgowym','Nie wywiera żadnego wpływu na receptory GABA',
+          'B','Większość stosowanych anestetyków wzmaga w doświadczeniach reakcję elektrofizjologiczną na hamujący neuroprzekaźnik GABA.','Larsen, wyd. 11, rozdz. 1.4.2, s. 5'),
+        q('L1-A-13','R1','1.5.1 Potencjałozależne kanały jonowe','Jaką wrażliwość wykazują potencjałozależne kanały sodowe i potasowe w aksonie na lotne anestetyki?',
+          'Wysoką wyłącznie dla kanałów potasowych','Bardzo dużą – pełna blokada już poniżej 0,5 MAC','Małą – efekty widoczne dopiero przy stężeniach wielokrotnie wyższych od znieczulających','Identyczną jak receptory GABA_A w synapsach','Całkowitą blokadę przy 1 MAC',
+          'C','Potencjałozależne kanały Na+ i K+ są mało wrażliwe na lotne anestetyki (efekty dopiero przy stężeniach wielokrotnie przekraczających kliniczne).','Larsen, wyd. 11, rozdz. 1.5.1, s. 5'),
+        q('L1-A-14','R1','1.5.2 Receptory glutaminianowe','Który podtyp receptora glutaminianowego jest punktem uchwytu działania ketaminy (i jest niewrażliwy na pozostałe anestetyki)?',
+          'Receptor kainianowy','Receptor GABA_A','Receptor AMPA','Receptor NMDA','Receptor glicynowy',
+          'D','Według Larsena receptor NMDA jest punktem uchwytu działania ketaminy, natomiast na pozostałe anestetyki jest niewrażliwy.','Larsen, wyd. 11, rozdz. 1.5.2, s. 5'),
+        q('L1-A-15','R1','1.5.2 Receptory glutaminianowe','Które receptory glutaminianowe są uważane za bardziej wrażliwe na barbiturany?',
+          'Wyłącznie NMDA','NMDA i glicynowe','Metabotropowe mGluR','Żadne receptory glutaminianowe','Kainianowe i AMPA',
+          'E','Receptory kainianowe i AMPA są uważane za bardziej wrażliwe na barbiturany.','Larsen, wyd. 11, rozdz. 1.5.2, s. 5'),
+        q('L1-A-16','R1','1.5.2 Kanały GABA_A','Przepływ których jonów umożliwia otwarty kanał receptora GABA_A (oraz receptora glicynowego)?',
+          'Jonów chlorkowych (Cl-)','Jonów wapniowych (Ca2+)','Jonów potasowych (K+)','Jonów magnezowych (Mg2+)','Jonów sodowych (Na+)',
+          'A','Zarówno receptor GABA_A, jak i receptor glicynowy są kanałami chlorkowymi, których otwarcie wywołuje hiperpolaryzację błony.','Larsen, wyd. 11, rozdz. 1.5.2, s. 5–6'),
+        q('L1-A-17','R1','1.5.2 Kanały GABA_A','Jakie działanie na kanał GABA_A mogą wywierać anestetyki w WIĘKSZYCH stężeniach (oprócz wzmagania działania GABA)?',
+          'Znosić hiperpolaryzację neuronów','Bezpośrednio aktywować kanał GABA_A pod nieobecność GABA','Trwale niszczyć podjednostkę gamma receptora','Otwierać kanały sodowe w błonie postsynaptycznej','Blokować uwalnianie glicyny w korze mózgowej',
+          'B','Anestetyki: 1) wzmagają działanie GABA, 2) w większych stężeniach mogą aktywować kanał GABA_A bez obecności GABA, 3) jako trzecie działanie mogą hamować kanał GABA_A.','Larsen, wyd. 11, rozdz. 1.5.2, s. 6'),
+        q('L1-A-18','R1','1.5.2 Kanały glicynergiczne','Gdzie glicyna pełni rolę najważniejszego postsynaptycznego neuroprzekaźnika hamującego?',
+          'Wyłącznie w korze czołowej','W płytce nerwowo-mięśniowej','W pniu mózgu i rdzeniu kręgowym','W zwojach współczulnych','W hipokampie i ciele migdałowatym',
+          'C','Glicyna jest najważniejszym postsynaptycznym przekaźnikiem hamującym w pniu mózgu i rdzeniu kręgowym (wzmacnianym przez lotne anestetyki i propofol).','Larsen, wyd. 11, rozdz. 1.5.2, s. 6'),
+        q('L1-A-19','R1','1.5.2 Receptory nikotynowe','Które receptory nikotynowe acetylocholinowe (nAChR) podlegają hamowaniu przez kliniczne stężenia lotnych anestetyków in vitro?',
+          'Wyłącznie receptory w mięśniu sercowym','Mięśniowe nAChR','Żadne receptory nikotynowe','Neuronalne nAChR','Zarówno mięśniowe, jak i neuronalne w równym stopniu',
+          'D','Mięśniowe nAChR nie mają znaczenia dla działania anestetyków, natomiast neuronalne nAChR ulegają hamowaniu przez kliniczne stężenia anestetyków lotnych in vitro.','Larsen, wyd. 11, rozdz. 1.5.2, s. 6'),
+        q('L1-A-20','R1','1.6.1 Reguła Meyera–Overtona','Który współczynnik rozdziału wykazuje obecnie NAJLEPSZĄ korelację z siłą działania znieczulającego (zastępując olej z oliwek/gaz)?',
+          'Tłuszcz/krew','Mózg/krew','Krew/gaz','Olej z oliwek/woda','Oktanol/woda',
+          'E','Współczynnik oktanol/woda wykazuje najlepszą korelację z siłą działania znieczulającego (wskazuje na znaczenie cech lipofilnych i hydrofilnych).','Larsen, wyd. 11, rozdz. 1.6.1, s. 6'),
+        q('L1-A-21','R1','1.6.1 Zakres reguły Meyera–Overtona','Do której grupy leków odnosi się reguła Meyera–Overtona?',
+          'Wyłącznie do gazów i ciekłych, lotnych anestetyków','Wyłącznie do środków zwiotczających mięśnie','Do wszystkich leków znieczulających i opioidów','Wyłącznie do anestetyków dożylnych','Wyłącznie do barbituranów i benzodiazepin',
+          'A','Reguła Meyera–Overtona odnosi się tylko do gazów i ciekłych, lotnych anestetyków, a nie do anestetyków dożylnych.','Larsen, wyd. 11, rozdz. 1.6.1, s. 6'),
+        q('L1-A-22','R1','1.6.1 Efekt cut-off','Na czym polega tzw. efekt cut-off stanowiący wyjątek od reguły Meyera–Overtona?',
+          'Poniżej 1 MAC anestetyk całkowicie traci rozpuszczalność w lipidach','Powyżej krytycznej długości łańcucha cząsteczki substancja traci działanie znieczulające mimo wysokiej lipofilności','Wszystkie polihalogenowe alkany działają 10-krotnie silniej niż przewiduje reguła','Anestetyk przestaje działać po 60 minutach podawania','Siła działania rośnie w nieskończoność wraz z masą cząsteczkową',
+          'B','Siła działania rośnie z długością łańcucha tylko do wartości krytycznej — powyżej niej znika (efekt cut-off), co dowodzi roli wielkości i geometrii cząsteczki.','Larsen, wyd. 11, rozdz. 1.6.1, s. 6'),
+        q('L1-A-23','R1','1.6.2 Teoria lipidowa','Którą z dawnych koncepcji w ramach teorii lipidowej uważa się obecnie za przestarzałą?',
+          'Hamowanie synaps pobudzających przez anestetyki','Wpływ anestetyków na kanały jonowe zależne od ligandów','Przemianę lipidów z fazy żelu do fazy ciekłokrystalicznej','Znaczenie geometrii cząsteczki dla efektu cut-off','Interakcję anestetyków z hydrofobowymi kieszeniami białek',
+          'C','Postulowaną dawniej przemianę lipidów z fazy żelu do fazy ciekłokrystalicznej uważa się obecnie za koncepcję przestarzałą.','Larsen, wyd. 11, rozdz. 1.6.2, s. 6'),
+        q('L1-A-24','R1','1.6.3 Teoria proteinowa','Która z dwóch interakcji lotnych anestetyków z białkami (wykazanych w badaniach NMR) może prowadzić do przerwania interakcji lipidowo-białkowej i zmiany konformacji białka?',
+          'Rozpuszczenie warstwy fosfolipidów w fazie żelu','Zajęcie hydrofilowych kanałów wodnych błony','Kowalencyjne wiązanie z resztami cukrowymi błony','Interakcja z hydrofobowymi aminokwasami alfa-helisy białek błony','Bezpośrednie utlenianie wiązań dwusiarczkowych',
+          'D','Badania NMR wskazują na: 1) zajęcie kieszeni hydrofobowych (nie tłumaczy różnic między anestetykami) oraz 2) interakcję z hydrofobowymi aminokwasami alfa-helisy białek błonowych.','Larsen, wyd. 11, rozdz. 1.6.3, s. 6–7'),
+
+        // ==================== ROZDZIAŁ 2 (27 pytań) ====================
+        q('L2-A-01','R2','2.2.1 Wielkość cząsteczki','Do jakiej masy cząsteczkowej duże cząsteczki LIPOFILNE przenikają przez błony kapilarne bez przeszkód?',
+          'Do 600 D','Do 1200 D','Do 100 D','Do 50 D','Do 5000 D',
+          'A','Małe obojętne cząsteczki (<100 D) oraz duże cząsteczki lipofilne do 600 D przenikają przez błony bez przeszkód.','Larsen, wyd. 11, rozdz. 2.2.1, s. 9'),
+        q('L2-A-02','R2','2.2.1 Wiązanie z białkami (Tab. 2.1)','Które uporządkowanie leków od NAJWYŻSZEGO do NAJNIŻSZEGO odsetka wiązania z białkami osocza (tab. 2.1) jest prawidłowe?',
+          'Fentanyl > propofol > bupiwakaina > etomidat > morfina > wekuronium','Propofol > bupiwakaina > fentanyl > etomidat > morfina > wekuronium','Propofol > bupiwakaina > etomidat > fentanyl > wekuronium > morfina','Propofol > fentanyl > bupiwakaina > morfina > etomidat > wekuronium','Bupiwakaina > propofol > etomidat > fentanyl > wekuronium > morfina',
+          'B','Tab. 2.1: propofol 98%, bupiwakaina 95%, fentanyl 82%, etomidat 75%, morfina 40%, wekuronium 30%.','Larsen, wyd. 11, rozdz. 2.2.1, tab. 2.1, s. 10'),
+        q('L2-A-03','R2','2.2.1 Wiązanie z białkami (Tab. 2.1)','Odsetek wiązania propofolu (oraz diazepamu) z białkami osocza wynosi:',
+          '40%','82%','98%','75%','65%',
+          'C','Zarówno propofol, jak i diazepam wiążą się z białkami osocza w 98%.','Larsen, wyd. 11, rozdz. 2.2.1, tab. 2.1, s. 10'),
+        q('L2-A-04','R2','2.2.1 Wiązanie z białkami (Tab. 2.1)','Odsetek wiązania morfiny z białkami osocza według tabeli 2.1 wynosi:',
+          '82%','51%','30%','40%','65%',
+          'D','Wiązanie morfiny z białkami osocza wynosi 40% (wekuronium 30%, atrakurium 51%, lidokaina 65%).','Larsen, wyd. 11, rozdz. 2.2.1, tab. 2.1, s. 10'),
+        q('L2-A-05','R2','2.2.1 Wiązanie z białkami (Tab. 2.1)','Odsetek wiązania wekuronium z białkami osocza według tabeli 2.1 wynosi:',
+          '40%','95%','51%','75%','30%',
+          'E','Wekuronium wiąże się z białkami osocza najniżej w tabeli 2.1 — w 30%.','Larsen, wyd. 11, rozdz. 2.2.1, tab. 2.1, s. 10'),
+        q('L2-A-06','R2','2.2.1 Wiązanie z białkami','U pacjenta z ciężką niewydolnością nerek spada wiązanie leków z białkami osocza. Dla których leków wzrost frakcji wolnej ma NAJWIĘKSZE znaczenie kliniczne?',
+          'Silnie związanych z białkami (np. diazepam, propofol)','Wyłącznie leków hydrofilnych o masie poniżej 100 D','Słabo związanych z białkami (np. morfina, wekuronium)','W jednakowym stopniu dla wszystkich leków','Wyłącznie leków wydalanych z żółcią',
+          'A','Przez błony przenika tylko frakcja wolna; przy wiązaniu 98% nawet niewielki spadek wiązania wyraźnie zwiększa udział frakcji wolnej i siłę działania.','Larsen, wyd. 11, rozdz. 2.2.1, s. 9–10'),
+        q('L2-A-07','R2','2.2.2 Objętość dystrybucji (Vd)','Dlaczego objętość dystrybucji (Vd = M / c) może wielokrotnie przekraczać rzeczywistą objętość ciała?',
+          'Z powodu natychmiastowego wydalania leku przez nerki','Z powodu silnego wiązania leku w tkankach i niskiego stężenia w osoczu','Ponieważ Vd uwzględnia objętość powietrza w płucach','Z powodu błędu pomiaru dawki podanej dożylnie','Z powodu wiązania leku wyłącznie z albuminami osocza',
+          'B','Gdy lek silnie wiąże się w tkankach, jego stężenie w osoczu (c) jest bardzo niskie, przez co wyliczona pozorna Vd = M / c wielokrotnie przewyższa objętość ciała.','Larsen, wyd. 11, rozdz. 2.2.2, s. 10'),
+        q('L2-A-08','R2','2.2.2 Początkowa Vd vs Vdss','Jak początkowa objętość dystrybucji (bezpośrednio po bolusie) ma się do objętości dystrybucji w stanie równowagi (Vdss)?',
+          'Jest zawsze równa Vdss','Jest większa niż Vdss','Jest mniejsza niż Vdss','Zależy wyłącznie od klirensu nerkowego','Jest równa całkowitej objętości tkanki tłuszczowej',
+          'C','Bezpośrednio po bolusie lek rozcieńcza się w osoczu (mała początkowa Vd), a po dystrybucji do tkanek stężenie w osoczu spada i Vd rośnie do Vdss.','Larsen, wyd. 11, rozdz. 2.2.2, s. 10'),
+        q('L2-A-09','R2','2.2.3 Redystrybucja','Co odpowiada za szybkie wybudzenie pacjenta po pojedynczym bolusie tiopentalu (mimo długiego t1/2 eliminacji)?',
+          'Szybkie wydalanie niezmienionego tiopentalu przez nerki','Wiązanie leku z erytrocytami w krążeniu płucnym','Całkowity metabolizm wątrobowy w ciągu pierwszych 5 minut','Redystrybucja leku z mózgu głównie do mięśni i tkanek słabiej ukrwionych','Natychmiastowy rozkład tiopentalu przez esterazy osoczowe',
+          'D','Po bolusie tiopental szybko opuszcza mózg na drodze redystrybucji do mięśni i innych tkanek obwodowych, co przerywa działanie ośrodkowe.','Larsen, wyd. 11, rozdz. 2.2.3, s. 10–11'),
+        q('L2-A-10','R2','2.2.3 Redystrybucja – dawki powtarzane','Dlaczego po wielokrotnych dawkach tiopentalu wybudzanie ulega znacznemu wydłużeniu?',
+          'Spada objętość dystrybucji w stanie równowagi','Dochodzi do gwałtownego wzrostu klirensu nerkowego','Wzrasta aktywność enzymów wątrobowych rozkładających lek','Tiopental przestaje przenikać przez barierę krew–mózg','Tkanki obwodowe ulegają nasyceniu i o ustąpieniu działania decyduje wolna eliminacja',
+          'E','Po wielokrotnych dawkach mięśnie i tkanka tłuszczowa nasycają się lekiem — redystrybucja ustaje, a spadek stężenia w mózgu zależy od wolnej eliminacji.','Larsen, wyd. 11, rozdz. 2.2.3, s. 10–11'),
+        q('L2-A-11','R2','2.3.1 Stała Michaelisa–Menten (Km)','Co oznacza stała Michaelisa–Menten (Km) w kinetyce eliminacji leków?',
+          'Stężenie substratu, przy którym prędkość reakcji wynosi połowę prędkości maksymalnej (1/2 Vmax)','Stosunek dawki nasycającej do pola pod krzywą (AUC)','Minimalny przepływ krwi przez wątrobę','Czas potrzebny do wydalenia 50% dawki leku','Maksymalną prędkość metabolizmu leku przy wysyceniu enzymu',
+          'A','Km to stężenie substratu (C), przy którym szybkość reakcji enzymatycznej równa się 1/2 Vmax.','Larsen, wyd. 11, rozdz. 2.3.1, s. 11'),
+        q('L2-A-12','R2','2.3.1 Kinetyka 0. rzędu','Co charakteryzuje kinetykę eliminacji 0. rzędu (gdy C >> Km)?',
+          'Dotyczy większości anestetyków w dawkach klinicznych','W jednostce czasu eliminowana jest stała ILOŚĆ leku niezależnie od stężenia w osoczu','W jednostce czasu eliminowany jest stały ODSETEK leku','Krzywa stężenia w osoczu opada wykładniczo','Okres połowiczej eliminacji (t1/2) jest wielkością stałą',
+          'B','W kinetyce 0. rzędu enzymy są wysycone, więc eliminowana jest stała ilość leku na jednostkę czasu (np. etanol, fenytoina, ASA w dużych dawkach).','Larsen, wyd. 11, rozdz. 2.3.1, s. 11'),
+        q('L2-A-13','R2','2.3.1 Przykłady kinetyki 0. rzędu','Który zestaw substancji stanowi klasyczny przykład eliminacji według kinetyki 0. rzędu?',
+          'Fentanyl, sufentanyl, alfentanyl','Propofol, remifentanyl, sewofluran','Etanol, fenytoina, kwas acetylosalicylowy','Midazolam, etomidat, wekuronium','Lidokaina, bupiwakaina, morfina',
+          'C','Etanol, fenytoina i kwas acetylosalicylowy (w dużych stężeniach) wysycają układy enzymatyczne i podlegają kinetyce 0. rzędu.','Larsen, wyd. 11, rozdz. 2.3.1, s. 11'),
+        q('L2-A-14','R2','2.3.1 Okres półtrwania (Tab. 2.2)','Jaki odsetek leku pozostaje w organizmie po 4 okresach półtrwania (t1/2) w kinetyce I. rzędu (tab. 2.2)?',
+          '3,125%','25%','12,5%','6,25%','50%',
+          'D','Po 1 t1/2 zostaje 50%, po 2 – 25%, po 3 – 12,5%, po 4 – 6,25% (wydalone 93,75%), po 5 – 3,125% (wydalone 96,875%).','Larsen, wyd. 11, rozdz. 2.3.1, tab. 2.2, s. 12'),
+        q('L2-A-15','R2','2.4.1 Wyznaczanie klirensu','Z jakiego wzoru oblicza się klirens całkowity (Cl) po pojedynczym bolusie dożylnym?',
+          'Cl = Css × Vd','Cl = AUC / M','Cl = 0,693 × Vd','Cl = M × AUC','Cl = M / AUC',
+          'E','Klirens całkowity po bolusie równa się ilorazowi podanej dawki (M) przez pole pod krzywą stężenie–czas (AUC).','Larsen, wyd. 11, rozdz. 2.4.1, s. 12'),
+        q('L2-A-16','R2','2.4.2 Ekstrakcja wątrobowa >70%','Od czego GŁÓWNIE zależy klirens wątrobowy leków o wysokim stopniu ekstrakcji wątrobowej (E > 70%)?',
+          'Od ukrwienia (przepływu krwi przez) wątroby','Wyłącznie od aktywności enzymów hepatocytów','Wyłącznie od filtracji kłębuszkowej w nerkach','Od pH żółci w drogach żółciowych','Od stopnia wiązania leku z erytrocytami',
+          'A','Dla leków o E > 70% eliminacja jest zależna od przepływu — ogranicza ją dopływ krwi do wątroby.','Larsen, wyd. 11, rozdz. 2.4.2, s. 12–13'),
+        q('L2-A-17','R2','2.4.2 Ekstrakcja wątrobowa <30%','Od czego GŁÓWNIE zależy klirens wątrobowy leków o niskim stopniu ekstrakcji wątrobowej (E < 30%)?',
+          'Od objętości kompartmentu centralnego','Od aktywności enzymów hepatocytów (klirensu wewnętrznego)','Wyłącznie od rzutu serca','Wyłącznie od przepływu krwi w żyle wrotnej','Od ciśnienia w tętnicy wątrobowej',
+          'B','Dla leków o E < 30% klirens wątrobowy zależy głównie od aktywności enzymów (klirensu wewnętrznego Cli), a w niewielkim stopniu od ukrwienia.','Larsen, wyd. 11, rozdz. 2.4.2, s. 12–13'),
+        q('L2-A-18','R2','2.4.2 Marskość wątroby','Jak marskość wątroby wpływa na klirens leków o wysokiej (E > 70%) oraz niskiej (E < 30%) ekstrakcji wątrobowej?',
+          'Zmniejsza klirens wyłącznie leków o E < 30%','Nie zmienia klirensu żadnej z tych grup','Zmniejsza klirens obu grup leków','Zwiększa klirens leków o E < 30%','Zmniejsza klirens wyłącznie leków o E > 70%',
+          'C','Marskość wątroby obniża zarówno przepływ wątrobowy (spadek Cl dla E > 70%), jak i czynność enzymatyczną hepatocytów (spadek Cl dla E < 30%).','Larsen, wyd. 11, rozdz. 2.4.2, s. 13'),
+        q('L2-A-19','R2','2.4.3 Klirens nerkowy – GFR','Jaki jest udział filtracji kłębuszkowej (GFR) w klirensie nerkowym oraz która frakcja leku podlega filtracji?',
+          '50%; wyłącznie frakcja związana z albuminami','80%; zarówno frakcja wolna, jak i związana z białkami','20%; wyłącznie frakcja związana z białkami','20%; wyłącznie frakcja wolna (niezwiązana z białkami)','100%; cała ilość leku w osoczu',
+          'D','Udział GFR wynosi ok. 20% i dotyczy wyłącznie frakcji wolnej leku (niezwiązanej z białkami osocza).','Larsen, wyd. 11, rozdz. 2.4.3, s. 13'),
+        q('L2-A-20','R2','2.4.3 Wpływ wieku na klirens nerkowy','Dlaczego u 80-letniego pacjenta stężenie kreatyniny w surowicy może być prawidłowe mimo obniżenia klirensu kreatyniny o ok. 50%?',
+          'Ponieważ kreatynina nie zależy od czynności nerek','Z powodu wzrostu filtracji kłębuszkowej z wiekiem','Z powodu wiązania kreatyniny z albuminami osocza','Z powodu zwiększonego wydzielania kreatyniny przez wątrobę','Z powodu równoczesnego spadku masy mięśniowej i mniejszej produkcji kreatyniny',
+          'E','Spadek masy mięśniowej w podeszłym wieku zmniejsza wytwarzanie kreatyniny, maskując ~50% spadek klirensu kreatyniny.','Larsen, wyd. 11, rozdz. 2.4.3, s. 13'),
+        q('L2-A-21','R2','2.5.1 Model jednokompartmentowy','Jak w modelu jednokompartmentowym (t1/2 = 0,693 × Vd / Cl) wzrost objętości dystrybucji (Vd) wpływa na okres połowiczej eliminacji (t1/2)?',
+          'Wydłuża t1/2','Skraca t1/2','Przyspiesza osiągnięcie stanu równowagi','Zmniejsza dawkę nasycającą','Nie zmienia t1/2',
+          'A','Większa Vd oznacza większy wychwyt leku do tkanek — w osoczu jest mniej leku dostępnego dla narządów wydalniczych, co wydłuża t1/2.','Larsen, wyd. 11, rozdz. 2.5.1, s. 13–14'),
+        q('L2-A-22','R2','2.5.1 Stan równowagi we wlewie','Po ilu okresach półtrwania (t1/2) podczas ciągłego wlewu bez dawki nasycającej osiąga się blisko 100% stanu równowagi?',
+          'Po 10 t1/2','Po ok. 5 t1/2','Po 1 t1/2','Po 3 t1/2','Po 2 t1/2',
+          'B','Po 1 t1/2 osiąga się 50% stanu równowagi, a po 5 t1/2 — 96,875% (blisko 100%).','Larsen, wyd. 11, rozdz. 2.5.1, s. 14'),
+        q('L2-A-23','R2','2.5.1 Dawka nasycająca','Jak oblicza się dawkę nasycającą (loading dose) pozwalającą natychmiast uzyskać pożądane stężenie w stanie równowagi (Css)?',
+          'Css × Cl','Css / Vd','Css × Vd','Css / Cl','0,693 × Vd / Cl',
+          'C','Dawkę nasycającą oblicza się jako iloczyn pożądanego stężenia w stanie równowagi (Css) i objętości dystrybucji (Vd).','Larsen, wyd. 11, rozdz. 2.5.1, s. 14'),
+        q('L2-A-24','R2','2.5.2 Model dwukompartmentowy','Z którego kompartmentu w modelu dwukompartmentowym zachodzi nieodwracalna eliminacja leku (stała ke)?',
+          'Z mięśni szkieletowych','Równolegle z obu kompartmentów','Wyłącznie z kompartmentu obwodowego','Wyłącznie z kompartmentu centralnego','Z tkanki tłuszczowej',
+          'D','W modelu dwukompartmentowym lek podaje się do kompartmentu centralnego i wyłącznie z niego jest on nieodwracalnie eliminowany.','Larsen, wyd. 11, rozdz. 2.5.2, s. 14–15'),
+        q('L2-A-25','R2','2.5.3 CSHT – definicja','Co definiuje okres półtrwania wrażliwy na kontekst (CSHT)?',
+          'Czas od rozpoczęcia infuzji do osiągnięcia stanu równowagi','Czas całkowitego wydalenia leku z tkanki tłuszczowej','Czas potrzebny do spadku stężenia w osoczu o 95% po bolusie','Końcowy okres połowiczej eliminacji (t1/2β)','Czas do spadku stężenia leku w osoczu o 50% po przerwaniu ciągłej infuzji',
+          'E','CSHT (context-sensitive half-time) to czas potrzebny do spadku stężenia leku w osoczu o 50% po zakończeniu ciągłej infuzji o określonym czasie trwania.','Larsen, wyd. 11, rozdz. 2.5.3, s. 15–16'),
+        q('L2-A-26','R2','2.5.3 CSHT – wyjątek','Dla którego opioidu okres półtrwania wrażliwy na kontekst (CSHT) praktycznie NIE rośnie wraz z czasem trwania infuzji?',
+          'Remifentanylu','Morfiny','Fentanylu','Sufentanylu','Alfentanylu',
+          'A','Remifentanyl (metabolizowany przez nieswoiste esterazy) jest wyjątkiem — jego CSHT pozostaje krótki i niemal stały niezależnie od czasu wlewu.','Larsen, wyd. 11, rozdz. 2.5.3, ryc. 2.7, s. 15–16'),
+        q('L2-A-27','R2','2.5.3 CSHT – fentanyl vs sufentanyl','Który opioid ma DŁUŻSZY okres półtrwania wrażliwy na kontekst (CSHT) po ponad 2-godzinnej ciągłej infuzji (ryc. 2.7)?',
+          'Remifentanyl','Fentanyl (mimo krótszego t1/2 eliminacji niż sufentanyl)','Oba mają identyczny CSHT','Żaden z nich nie wykazuje wzrostu CSHT','Sufentanyl (zawsze dłuższy niż fentanyl)',
+          'B','Choć fentanyl ma krótsze t1/2 eliminacji niż sufentanyl, po >2 h infuzji jego CSHT staje się dłuższy przez napływ leku z tkanek obwodowych.','Larsen, wyd. 11, rozdz. 2.5.3, ryc. 2.7, s. 15–16'),
+
+        // ==================== ROZDZIAŁ 3 (58 pytań) ====================
+        q('L3-A-01','R3','3.2.1 Temperatura wrzenia (Tab. 3.1)','Temperatura wrzenia desfluranu wynosi:',
+          '22,8°C','14,2°C','36,5°C','48,5°C','58,5°C',
+          'A','Desfluran wrze w temperaturze 22,8°C (blisko temperatury pokojowej), dlatego wymaga specjalnego ogrzewanego parownika pod ciśnieniem.','Larsen, wyd. 11, rozdz. 3.2.1, tab. 3.1, s. 18'),
+        q('L3-A-02','R3','3.2.1 Temperatura wrzenia (Tab. 3.1)','Temperatura wrzenia sewofluranu wynosi:',
+          '48,5°C','58,5°C','38,5°C','68,2°C','22,8°C',
+          'B','Według tab. 3.1 temperatura wrzenia sewofluranu to 58,5°C (izofluranu 48,5°C, desfluranu 22,8°C).','Larsen, wyd. 11, rozdz. 3.2.1, tab. 3.1, s. 18'),
+        q('L3-A-03','R3','3.2.1 Prężność pary (Tab. 3.1)','Prężność pary desfluranu w temperaturze 20°C wynosi:',
+          '238 mm Hg','760 mm Hg','664 mm Hg','420 mm Hg','160 mm Hg',
+          'C','W 20°C prężność pary desfluranu wynosi 664 mm Hg (izofluranu 238 mm Hg, sewofluranu 160 mm Hg).','Larsen, wyd. 11, rozdz. 3.2.1, tab. 3.1, s. 18'),
+        q('L3-A-04','R3','3.2.1 Prężność pary (Tab. 3.1)','Prężność pary sewofluranu w temperaturze 20°C wynosi:',
+          '450 mm Hg','238 mm Hg','664 mm Hg','160 mm Hg','80 mm Hg',
+          'D','Prężność pary sewofluranu w 20°C wynosi 160 mm Hg.','Larsen, wyd. 11, rozdz. 3.2.1, tab. 3.1, s. 18'),
+        q('L3-A-05','R3','3.2.1 Prężność pary (Tab. 3.1)','Prężność pary izofluranu w temperaturze 20°C wynosi:',
+          '380 mm Hg','664 mm Hg','160 mm Hg','120 mm Hg','238 mm Hg',
+          'E','Prężność pary izofluranu w 20°C wynosi 238 mm Hg (temperatura wrzenia 48,5°C).','Larsen, wyd. 11, rozdz. 3.2.1, tab. 3.1, s. 18'),
+        q('L3-A-06','R3','3.3.2 Współczynnik krew/gaz (Tab. 3.2)','Które uporządkowanie anestetyków wziewnych od NAJNIŻSZEGO do NAJWYŻSZEGO współczynnika rozdziału krew/gaz (37°C) jest prawidłowe?',
+          'Desfluran < podtlenek azotu < sewofluran < izofluran','Podtlenek azotu < sewofluran < izofluran < desfluran','Sewofluran < desfluran < podtlenek azotu < izofluran','Podtlenek azotu < desfluran < sewofluran < izofluran','Desfluran < sewofluran < podtlenek azotu < izofluran',
+          'A','Wartości krew/gaz w 37°C: desfluran 0,42; podtlenek azotu 0,47; sewofluran 0,69; izofluran 1,46 (ksenon 0,14).','Larsen, wyd. 11, rozdz. 3.2.1 i 3.3.2, tab. 3.1–3.2, s. 18, 21'),
+        q('L3-A-07','R3','3.3.2 Współczynnik krew/gaz','Współczynnik rozdziału krew/gaz w 37°C dla desfluranu wynosi:',
+          '0,47','0,42','1,46','0,14','0,69',
+          'B','Dla desfluranu współczynnik krew/gaz wynosi 0,42 — jest najniższy spośród lotnych anestetyków halogenowanych.','Larsen, wyd. 11, rozdz. 3.3.2, tab. 3.2, s. 21'),
+        q('L3-A-08','R3','3.3.2 Współczynnik krew/gaz','Współczynnik rozdziału krew/gaz w 37°C dla sewofluranu wynosi:',
+          '0,14','0,42','0,69','0,47','1,46',
+          'C','Dla sewofluranu współczynnik rozdziału krew/gaz w 37°C wynosi 0,69.','Larsen, wyd. 11, rozdz. 3.3.2, tab. 3.2, s. 21'),
+        q('L3-A-09','R3','3.3.2 Współczynnik krew/gaz','Współczynnik rozdziału krew/gaz w 37°C dla izofluranu wynosi:',
+          '2,30','0,42','0,47','1,46','0,69',
+          'D','Dla izofluranu współczynnik rozdziału krew/gaz w 37°C wynosi 1,46.','Larsen, wyd. 11, rozdz. 3.3.2, tab. 3.2, s. 21'),
+        q('L3-A-10','R3','3.3.2 Współczynnik krew/gaz','Jak mniejsza rozpuszczalność anestetyku wziewnego we krwi (niższy współczynnik krew/gaz) wpływa na przebieg indukcji znieczulenia?',
+          'Nie wpływa na szybkość indukcji, a jedynie na czas wybudzania','Zwalnia wzrost ciśnienia parcjalnego w pęcherzykach i wydłuża czas indukcji','Zwiększa objętość anestetyku pobieranego z pęcherzyków do krwi płucnej','Uniemożliwia osiągnięcie stanu równowagi między pęcherzykami a mózgiem','Przyspiesza wzrost ciśnienia parcjalnego w pęcherzykach i krwi oraz skraca czas indukcji',
+          'E','Im niższy współczynnik krew/gaz, tym mniej gazu rozpuszcza się we krwi, więc szybciej rośnie ciśnienie parcjalne w pęcherzykach (FA) i mózgu.','Larsen, wyd. 11, rozdz. 3.3.2, s. 20–21'),
+        q('L3-A-11','R3','3.3.3 Dystrybucja w tkankach','Jaki odsetek pojemności minutowej serca (CO) otrzymują narządy bogato unaczynione (mózg, serce, nerki, wątroba, przewód pokarmowy) i po jakim czasie osiągają równowagę ciśnień parcjalnych anestetyku wziewnego?',
+          '75% CO; równowaga po 10–15 min','50% CO; równowaga po 10–15 min','75% CO; równowaga po 45–60 min','35% CO; równowaga po 5–10 min','18% CO; równowaga po 90 min',
+          'A','Narządy bogato unaczynione otrzymują 75% CO i osiągają równowagę ciśnień parcjalnych w ciągu 10–15 minut.','Larsen, wyd. 11, rozdz. 3.3.3, s. 21'),
+        q('L3-A-12','R3','3.3.3 Dystrybucja w tkankach','Jaki odsetek pojemności minutowej serca otrzymuje grupa skóry i mięśni oraz po jakim minimalnym czasie ulega nasyceniu anestetykiem wziewnym?',
+          '18% CO; już po 10–15 min','18% CO; najwcześniej po 90 min','40% CO; po 30–45 min','5% CO; najwcześniej po 6 godzinach','75% CO; po 90 min',
+          'B','Skóra i mięśnie otrzymują 18% CO i osiągają stan równowagi najwcześniej po 90 minutach.','Larsen, wyd. 11, rozdz. 3.3.3, s. 21'),
+        q('L3-A-13','R3','3.3.3 Dystrybucja w tkankach','Który anestetyk wziewny ma najwyższy współczynnik rozdziału tłuszcz/krew (ok. 47,5) w tabeli 3.2?',
+          'Podtlenek azotu','Desfluran','Sewofluran','Izofluran','Ksenon',
+          'C','Współczynnik tłuszcz/krew waha się od 2,3 dla N2O do 47,5 dla sewofluranu (desfluran 27,2; izofluran 44,9).','Larsen, wyd. 11, rozdz. 3.3.3, tab. 3.2, s. 21'),
+        q('L3-A-14','R3','3.3.4 Efekt stężenia','Na czym polega efekt stężenia podczas wprowadzania do znieczulenia wziewnego?',
+          'Zjawisko dotyczy wyłącznie anestetyków o stężeniu wdechowym poniżej 1% obj.','Wzrost stężenia pęcherzykowego jest wolniejszy przy wyższym stężeniu wdechowym z powodu wysycenia krwi','Polega na obniżeniu prężności tlenu w pęcherzykach po przerwaniu podaży N2O','Wzrost stężenia pęcherzykowego jest ponadproporcjonalnie szybszy przy wyższym stężeniu wdechowym wskutek zagęszczenia i zasysania gazu','Oznacza liniową proporcjonalność między stężeniem wdechowym a czasem wybudzania',
+          'D','Efekt stężenia wynika z dwóch mechanizmów: zagęszczenia gazów w mniejszej objętości oraz dodatkowego zasysania mieszaniny wdechowej do pęcherzyków.','Larsen, wyd. 11, rozdz. 3.3.4, s. 21–22'),
+        q('L3-A-15','R3','3.3.4 Efekt drugiego gazu','Jakie jest kliniczne następstwo efektu drugiego gazu przy jednoczesnym podaniu lotnego anestetyku z dużym stężeniem podtlenku azotu?',
+          'Eliminacja ryzyka hipoksji dyfuzyjnej w fazie wybudzania','Zahamowanie wchłaniania podtlenku azotu z pęcherzyków płucnych do krwi','Wolniejszy wzrost stężenia pęcherzykowego lotnego anestetyku i wydłużenie indukcji','Zwiększenie minimalnego stężenia pęcherzykowego (MAC) lotnego anestetyku','Szybszy wzrost stężenia pęcherzykowego lotnego anestetyku i przyspieszenie indukcji',
+          'E','Szybkie wchłanianie dużych objętości N2O zwiększa stężenie współpodawanego anestetyku lotnego w pęcherzykach (efekt drugiego gazu), przyspieszając indukcję.','Larsen, wyd. 11, rozdz. 3.3.4, s. 22'),
+        q('L3-A-16','R3','3.3.4 Wpływ wentylacji','Na szybkość indukcji których anestetyków wziewnych hiperwentylacja wpływa NAJSILNIEJ?',
+          'Dobrze rozpuszczalnych we krwi','Wyłącznie podtlenku azotu','Słabo rozpuszczalnych we krwi','W jednakowym stopniu niezależnie od rozpuszczalności','Wyłącznie gazów szlachetnych',
+          'A','Hiperwentylacja najsilniej przyspiesza indukcję dobrze rozpuszczalnymi anestetykami (np. izofluranem), a w najmniejszym stopniu słabo rozpuszczalnymi (np. N2O).','Larsen, wyd. 11, rozdz. 3.3.4 (Wentylacja), s. 22'),
+        q('L3-A-17','R3','3.3.4 Pojemność minutowa serca','Jak obniżona pojemność minutowa serca (np. we wstrząsie) wpływa na narastanie stężenia pęcherzykowego anestetyku wziewnego i ryzyko przedawkowania?',
+          'Zwalnia narastanie stężenia pęcherzykowego i wymaga podwojenia stężenia wdechowego','Przyspiesza narastanie stężenia pęcherzykowego i zwiększa ryzyko przedawkowania','Dotyczy wyłącznie słabo rozpuszczalnych anestetyków, bez wpływu na izofluran','Całkowicie uniemożliwia uzyskanie utraty świadomości','Nie wpływa na stężenie pęcherzykowe, a jedynie na eliminację nerkową',
+          'B','Niski CO zmniejsza pobieranie anestetyku z pęcherzyków do krwi, więc FA rośnie szybko — we wstrząsie stężenie wdechowe należy utrzymywać jak najniżej.','Larsen, wyd. 11, rozdz. 3.3.4 (Pojemność minutowa serca), s. 22–23'),
+        q('L3-A-18','R3','3.3.4 Zaburzenia V/Q','Na indukcję których anestetyków wziewnych zaburzenia stosunku wentylacji do perfuzji (np. niedodma, przeciek prawo-lewy) wpływają NAJBARDZIEJ wydłużająco?',
+          'Wyłącznie anestetyków o temperaturze wrzenia powyżej 50°C','Nie wpływają na czas indukcji żadnego anestetyku','Słabo rozpuszczalnych we krwi','Bardzo dobrze rozpuszczalnych we krwi','Wyłącznie anestetyków o wysokim stopniu metabolizmu',
+          'C','Krew z obszarów niewentylowanych rozcieńcza krew tętniczą i obniża Pa słabo rozpuszczalnych anestetyków (np. N2O), co istotnie wydłuża ich indukcję.','Larsen, wyd. 11, rozdz. 3.3.4 (Zaburzenia V/Q), s. 23'),
+        q('L3-A-19','R3','3.4.1 Eliminacja płucna','Która kolejność szybkości eliminacji płucnej od NAJSZYBSZEJ do NAJWOLNIEJSZEJ jest prawidłowa?',
+          'Sewofluran > izofluran > desfluran > podtlenek azotu','Desfluran > izofluran > sewofluran > podtlenek azotu','Izofluran > sewofluran > desfluran > podtlenek azotu','Podtlenek azotu > desfluran > sewofluran > izofluran','Izofluran > desfluran > podtlenek azotu > sewofluran',
+          'D','Szybkość eliminacji płucnej rośnie wraz ze spadkiem rozpuszczalności we krwi: najszybciej eliminowane są N2O i desfluran, najwolniej izofluran.','Larsen, wyd. 11, rozdz. 3.4.1, s. 23'),
+        q('L3-A-20','R3','3.4.1 Rola tkanki tłuszczowej przy wybudzaniu','Jak nienasycona tkanka tłuszczowa wpływa na tempo wybudzania po krótkim znieczuleniu wziewnym?',
+          'Nie uczestniczy w wymianie anestetyku po wyłączeniu parownika','Spowalnia wybudzanie, ponieważ natychmiast oddaje anestetyk do krwi','Zwiększa ryzyko hipoksji dyfuzyjnej przez pierwsze 2 godziny','Powoduje całkowity metabolizm anestetyku bez udziału płuc','Przyspiesza wybudzanie, ponieważ nadal pobiera anestetyk z krwi',
+          'E','Dopóki tkanka tłuszczowa jest nienasycona, nawet po wyłączeniu parownika nadal pobiera anestetyk z krwi, co przyspiesza spadek stężenia w mózgu i budzenie.','Larsen, wyd. 11, rozdz. 3.4.1, s. 23–24'),
+        q('L3-A-21','R3','3.4.1 Hipoksja dyfuzyjna','Jak długo po przerwaniu podawania podtlenku azotu utrzymuje się klinicznie istotne ryzyko hipoksji dyfuzyjnej?',
+          '5–10 minut','30–45 minut','1–2 godziny','4–6 godzin','Do 24 godzin',
+          'A','Masowa dyfuzja N2O z krwi do pęcherzyków rozcieńcza tlen pęcherzykowy głównie w pierwszych 5–10 minutach; zapobiega temu podaż 100% O2.','Larsen, wyd. 11, rozdz. 3.4.1 (Hipoksja dyfuzyjna), s. 24'),
+        q('L3-A-22','R3','3.4.2 Stopień metabolizmu (Tab. 3.1 i 3.3)','Jaki odsetek podanego sewofluranu ulega metabolizmowi w organizmie człowieka?',
+          '0,02%','3–5%','0%','0,2%','15–20%',
+          'B','Metabolizm: sewofluran 3–5%, izofluran ok. 0,2%, desfluran ok. 0,02%, N2O 0%.','Larsen, wyd. 11, rozdz. 3.4.2, tab. 3.1 i 3.3, s. 18, 24–25'),
+        q('L3-A-23','R3','3.4.2 Stopień metabolizmu (Tab. 3.1 i 3.3)','Jaki odsetek podanego desfluranu ulega metabolizmowi w organizmie człowieka?',
+          '10%','0,2%','0,02%','3–5%','1,5%',
+          'C','Desfluran jest metabolizowany w znikomym stopniu — ok. 0,02%.','Larsen, wyd. 11, rozdz. 3.4.2, tab. 3.1 i 3.3, s. 18, 24–25'),
+        q('L3-A-24','R3','3.4.3 Hepatotoksyczność (Tab. 3.3)','Dlaczego sewofluran — mimo wyższego odsetka metabolizmu niż izofluran i desfluran — nie wywołuje immunologicznego uszkodzenia wątroby zależnego od haptenów?',
+          'Blokuje odpowiedź limfocytów T w wątrobie','Nie ulega biotransformacji przez cytochrom P450','Jest wydalany wyłącznie z żółcią w postaci niezmienionej','Nie jest metabolizowany do kwasu trójfluorooctowego','Jego metabolity są natychmiast wiązane przez albuminy w płucach',
+          'D','Sewofluran nie tworzy kwasu trójfluorooctowego (TFA), który po związaniu z białkami wątroby tworzy hapteny wywołujące reakcję immunologiczną.','Larsen, wyd. 11, rozdz. 3.4.3, tab. 3.3, s. 24–25'),
+        q('L3-A-25','R3','3.5 Wartości MAC50 (Tab. 3.4)','Wartość MAC50 izofluranu w 100% O2 u dorosłego w średnim wieku wynosi:',
+          '2,05%','6,0%','10,4%','0,75%','1,28%',
+          'E','Według tab. 3.4 MAC50 w 100% O2 dla izofluranu wynosi 1,28% (dla sewofluranu 2,05%, desfluranu 6–7%, N2O 104%).','Larsen, wyd. 11, rozdz. 3.5, tab. 3.4, s. 25'),
+        q('L3-A-26','R3','3.5 Wartości MAC50 (Tab. 3.4)','Wartość MAC50 sewofluranu w 100% O2 u dorosłego w średnim wieku wynosi:',
+          '2,05%','1,28%','0,69%','4,2%','6,0%',
+          'A','MAC50 sewofluranu w 100% O2 u dorosłego w średnim wieku wynosi 2,05%.','Larsen, wyd. 11, rozdz. 3.5, tab. 3.4, s. 25'),
+        q('L3-A-27','R3','3.5 Wartości MAC50 (Tab. 3.4)','Wartość MAC50 desfluranu w 100% O2 u dorosłego w średnim wieku wynosi:',
+          '1,28%','6–7%','4,0%','2,05%','12%',
+          'B','Desfluran jest najsłabszym lotnym anestetykiem halogenowanym — jego MAC50 w 100% O2 wynosi 6–7%.','Larsen, wyd. 11, rozdz. 3.5, tab. 3.4, s. 25'),
+        q('L3-A-28','R3','3.5 Wartości MAC50 (Tab. 3.4)','Wartość MAC50 podtlenku azotu (N2O) wynosi:',
+          '50%','140%','104%','71%','85%',
+          'C','MAC50 dla N2O wynosi 104% (dla ksenonu 71%).','Larsen, wyd. 11, rozdz. 3.5, tab. 3.4, s. 25'),
+        q('L3-A-29','R3','3.5 Dodatek N2O','O ile w przybliżeniu dodanie 70% podtlenku azotu (N2O) obniża wartość MAC lotnych anestetyków wziewnych?',
+          'Nie zmienia wartości MAC','O ok. 10%','O ok. 75%','O ok. 50%','O ok. 25%',
+          'D','Dodatek 70% N2O obniża MAC lotnych anestetyków o około 50% (efekt addycyjny).','Larsen, wyd. 11, rozdz. 3.5, tab. 3.4, s. 25'),
+        q('L3-A-30','R3','3.5.1 MACawake','Jaką część wartości MAC50 stanowi w przybliżeniu MACawake lotnych anestetyków wziewnych?',
+          '3/4','1/10–1/5','1,0 (tyle samo)','1,5–2,0','1/3–1/2',
+          'E','MACawake (stężenie, przy którym 50% pacjentów otwiera oczy na polecenie) wynosi ok. 1/3–1/2 wartości MAC50.','Larsen, wyd. 11, rozdz. 3.5.1, s. 25'),
+        q('L3-A-31','R3','3.5.2 Wiek a MAC','W której grupie wiekowej wartość MAC anestetyków wziewnych jest NAJWYŻSZA?',
+          'U niemowląt w 3.–4. miesiącu życia','U dorosłych w wieku 20–30 lat','U wcześniaków poniżej 32. tygodnia ciąży','U seniorów powyżej 70. roku życia','U pacjentów w wieku 50–60 lat',
+          'A','Wartość MAC osiąga maksimum u niemowląt w 3.–4. miesiącu życia, a następnie spada z wiekiem (najniższa >70. r.ż.).','Larsen, wyd. 11, rozdz. 3.5.2, s. 25'),
+        q('L3-A-32','R3','3.5.2 Czynniki podwyższające MAC','Który z poniższych czynników PODWYŻSZA wartość MAC anestetyków wziewnych?',
+          'Ciąża w 3. trymestrze','Przewlekły alkoholizm','Niedoczynność tarczycy','Ostre upojenie alkoholowe','Hipotermia',
+          'B','Przewlekły alkoholizm, gorączka do 42°C i nadczynność tarczycy podwyższają MAC. Ostry alkohol, ciąża i hipotermia obniżają MAC.','Larsen, wyd. 11, rozdz. 3.5.2, s. 25–26'),
+        q('L3-A-33','R3','3.5.2 Czynniki obniżające MAC','O ile w przybliżeniu obniża się wartość MAC w 3. trymestrze ciąży?',
+          'O ok. 55%','O ok. 5%','O ok. 30%','Nie ulega zmianie','O ok. 15%',
+          'C','W 3. trymestrze ciąży wartość MAC jest niższa o około 30%.','Larsen, wyd. 11, rozdz. 3.5.2, s. 25'),
+        q('L3-A-34','R3','3.5.2 Temperatura a MAC','Co dzieje się z wartością MAC przy wzroście temperatury ciała powyżej 42°C?',
+          'Wartość MAC nadal rośnie o 8% na każdy stopień','Anestetyki wziewne przestają działać','Wartość MAC pozostaje stała','Wartość MAC spada','Wartość MAC podwaja się',
+          'D','Gorączka podwyższa MAC o ~8%/°C aż do 42°C; powyżej 42°C wartość MAC zaczyna spadać.','Larsen, wyd. 11, rozdz. 3.5.2, s. 26'),
+        q('L3-A-35','R3','3.5.2 Czynniki niewpływające na MAC','Który z poniższych czynników NIE wpływa na wartość MAC?',
+          'Hipotermia','Podanie fentanylu','Ostre upojenie alkoholowe','Nadczynność tarczycy','Czas trwania znieczulenia',
+          'E','Na MAC nie wpływają m.in.: czas trwania znieczulenia, płeć, zaburzenia równowagi kwasowo-zasadowej, hiper-/hipokaliemia oraz nadciśnienie tętnicze.','Larsen, wyd. 11, rozdz. 3.5.2, s. 26'),
+        q('L3-A-36','R3','3.5.2 Opioidy a MAC','Jakie jest maksymalne obniżenie wartości MAC (efekt pułapowy), jakie można uzyskać za pomocą dużych dawek fentanylu?',
+          'O ok. 67%','O ok. 40%','O ok. 20%','100% (całkowite zastąpienie)','O ok. 90%',
+          'A','Fentanyl obniża MAC maksymalnie o ok. 67% (efekt pułapowy) — samymi opioidami nie można całkowicie znieść zapotrzebowania na anestetyk.','Larsen, wyd. 11, rozdz. 3.5.2, s. 25'),
+        q('L3-A-37','R3','3.6 Stadia Guedela','Którego układu narządów NIE uwzględniał klasyczny podział stadiów znieczulenia według Arthura Guedela (1920)?',
+          'Ruchów gałek ocznych','Układu krążenia','Układu oddechowego','Reakcji źrenic','Odruchów obronnych',
+          'B','Schemat Guedela (opracowany dla eteru bez premedykacji przy oddechu spontanicznym) opierał się na oddychaniu, źrenicach, ruchach gałek ocznych i odruchach — bez oceny układu krążenia.','Larsen, wyd. 11, rozdz. 3.6.1, s. 26–27'),
+        q('L3-A-38','R3','3.7.1 Izofluran – krążenie','Jaki jest główny mechanizm obniżania średniego ciśnienia tętniczego (MAP) przez izofluran?',
+          'Silne zahamowanie wydzielania kortyzolu w nadnerczach','Bezpośredni skurcz tętnic wieńcowych','Bezpośrednie rozszerzenie naczyń obwodowych (wazodylatacja)','Uwolnienie dużych ilości histaminy z komórek tucznych','Głęboka bradykardia wywołana pobudzeniem nerwu błędnego',
+          'C','Izofluran obniża MAP głównie poprzez bezpośrednią wazodylatację obwodową (przy 2 MAC do ok. 50% wartości wyjściowej).','Larsen, wyd. 11, rozdz. 3.7.1, s. 27–28'),
+        q('L3-A-39','R3','3.7.1 Izofluran – HPV','O ile w przybliżeniu izofluran w stężeniu 1,5% obj. osłabia hipoksyczny skurcz naczyń płucnych (HPV)?',
+          'O ok. 50%','O ok. 5%','Nie wpływa na HPV','O ok. 20%','O ok. 80%',
+          'D','Izofluran w stężeniu 1,5% obj. osłabia hipoksyczny skurcz naczyń płucnych (HPV) o ok. 20%.','Larsen, wyd. 11, rozdz. 3.7.1, s. 28'),
+        q('L3-A-40','R3','3.7.1 Izofluran – indukcja','Dlaczego izofluran NIE nadaje się do wziewnego wprowadzenia do znieczulenia przez maskę?',
+          'Wywołuje uogólnione napady drgawkowe w EEG już poniżej 1 MAC','Silnie uwrażliwia mięsień sercowy na adrenalinę','Reaguje gwałtownie z wilgotnym wapnem sodowym, tworząc związek A','Zbyt niska temperatura wrzenia powoduje jego wrzenie w masce','Ma ostry, drażniący drogi oddechowe zapach (kaszel, bezdech, kurcz krtani)',
+          'E','Izofluran ma nieprzyjemny, drażniący zapach wywołujący kaszel, wstrzymywanie oddechu i kurcz krtani, dlatego nie stosuje się go do indukcji maską.','Larsen, wyd. 11, rozdz. 3.7.1, s. 28–29'),
+        q('L3-A-41','R3','3.7.2 Desfluran – reakcja sympatoadrenergiczna','Po szybkim zwiększeniu stężenia desfluranu powyżej 6% obj. wystąpiła nagła tachykardia i wzrost ciśnienia tętniczego. Jakie jest właściwe postępowanie z nastawieniem parownika?',
+          'Obniżyć stężenie desfluranu','Zwiększyć stężenie desfluranu do 12–18% obj.','Podać atropinę dożylnie','Natychmiast wymienić pochłaniacz wapna sodowego','Pozostawić parownik bez zmian i odłączyć tlen',
+          'A','To reakcja sympatoadrenergiczna wywołana nagłym wzrostem stężenia desfluranu (>6% obj.) — nie wolno jej mylić ze zbyt płytkim znieczuleniem! Należy obniżyć stężenie desfluranu.','Larsen, wyd. 11, rozdz. 3.7.2, s. 33'),
+        q('L3-A-42','R3','3.7.2 Desfluran – drogi oddechowe','Powyżej jakiego stężenia objętościowego desfluran zaczyna silnie drażnić drogi oddechowe (kaszel, bezdech, kurcz krtani)?',
+          '12% obj.','6% obj.','1% obj.','2% obj.','18% obj.',
+          'B','Powyżej 6% obj. desfluran silnie drażni drogi oddechowe, dlatego nie nadaje się do indukcji wziewnej ani u dzieci, ani u dorosłych.','Larsen, wyd. 11, rozdz. 3.7.2, s. 32–33'),
+        q('L3-A-43','R3','3.7.2 Desfluran – czas budzenia (Tab. 3.8)','Jak po 8-godzinnym znieczuleniu wypada czas do spełniania poleceń po desfluranie w porównaniu z sewofluranem (tab. 3.8)?',
+          'Po desfluranie przekracza 60 minut wskutek kumulacji w tłuszczu','Jest identyczny dla obu anestetyków (ok. 15 min)','Jest około dwukrotnie krótszy po desfluranie (14 min vs 28 min)','Jest około dwukrotnie krótszy po sewofluranie','Desfluran nie może być stosowany w znieczuleniach trwających ponad 4 godziny',
+          'C','Według tab. 3.8 po 8 h znieczulenia spełnianie poleceń następuje po ok. 14 min dla desfluranu i 28 min dla sewofluranu.','Larsen, wyd. 11, rozdz. 3.7.2, tab. 3.8, s. 34'),
+        q('L3-A-44','R3','3.7.2 Desfluran – low-flow / minimal-flow','Który anestetyk wziewny spośród lotnych eterów najlepiej nadaje się do znieczulenia z małym (low-flow) i minimalnym (minimal-flow) przepływem świeżego gazu?',
+          'Izofluran','Metoksyfluran','Halotan','Desfluran','Eter etylowy',
+          'D','Desfluran dzięki bardzo niskiej rozpuszczalności we krwi i tkankach oraz stabilności w wilgotnym wapnie najlepiej nadaje się do low-flow i minimal-flow.','Larsen, wyd. 11, rozdz. 3.7.2, s. 33–34'),
+        q('L3-A-45','R3','3.7.3 Sewofluran – związek A','Który z poniższych warunków ZMNIEJSZA powstawanie związku A podczas znieczulenia sewofluranem?',
+          'Zastosowanie wapna barowego zamiast sodowego','Wyższe stężenie wdechowe sewofluranu','Wysuszenie wapna pochłaniacza','Wyższa temperatura wapna w pochłaniaczu','Wyższy przepływ świeżego gazu',
+          'E','Powstawanie związku A rośnie przy niższym przepływie świeżego gazu, wyższym stężeniu sewofluranu, wapnie barowym, suchym wapnie i wyższej temperaturze. Wyższy przepływ zmniejsza jego stężenie.','Larsen, wyd. 11, rozdz. 3.7.3, s. 35'),
+        q('L3-A-46','R3','3.7.3 Sewofluran – EEG','Przy jakich stężeniach sewofluran może wywoływać aktywność drgawkopodobną w zapisie EEG?',
+          '1,5–2 MAC (szczególnie przy hiperwentylacji)','Poniżej 0,3 MAC','Nigdy nie wywołuje aktywności drgawkopodobnej w EEG','Wyłącznie w skojarzeniu z tiopentalem','Wyłącznie u pacjentów powyżej 70. roku życia',
+          'A','Sewofluran w wysokich stężeniach (1,5–2 MAC) może wywoływać wyładowania drgawkopodobne w EEG.','Larsen, wyd. 11, rozdz. 3.7.3, s. 36'),
+        q('L3-A-47','R3','3.7.3 Sewofluran – wybudzanie u dzieci','Jakie zjawisko w okresie wybudzania u dzieci występuje CZĘŚCIEJ po sewofluranie niż po izofluranie i desfluranie?',
+          'Przedłużony blok nerwowo-mięśniowy','Pobudzenie i majaczenie przy wybudzaniu (EA/ED)','Ciężka bradykardia wymagająca atropiny','Hipoksja dyfuzyjna','Zespół po wlewie propofolu',
+          'B','Po znieczuleniu sewofluranem u dzieci częściej obserwuje się stany pobudzenia/majaczenia przy wybudzaniu (emergence agitation / delirium).','Larsen, wyd. 11, rozdz. 3.7.3, s. 37–38'),
+        q('L3-A-48','R3','3.7.3 Sewofluran – izomeria i MH','Które stwierdzenie dotyczące budowy chemicznej i bezpieczeństwa sewofluranu jest prawdziwe?',
+          'Jest izomerem strukturalnym izofluranu o identycznej temperaturze wrzenia','Zawiera atom chloru odpowiedzialny za drażniący zapach','Nie ma asymetrycznego atomu węgla (brak izomerów optycznych) i jest wyzwalaczem hipertermii złośliwej','Nie może być stosowany do indukcji wziewnej przez maskę u dzieci','Występuje jako mieszanina racemiczna i nie wyzwala hipertermii złośliwej',
+          'C','Sewofluran nie ma asymetrycznego atomu C (nie tworzy enancjomerów), nie drażni dróg oddechowych i — jak wszystkie lotne anestetyki halogenowane — jest triggerem MH.','Larsen, wyd. 11, rozdz. 3.7.3, s. 34–36'),
+        q('L3-A-49','R3','3.7.5 Podtlenek azotu – butla i manometr','Dlaczego wskazanie manometru na butli z podtlenkiem azotu (51 atm) utrzymuje się na stałym poziomie przez większość czasu jej opróżniania?',
+          'Manometr mierzy jedynie ciśnienie atmosferyczne na zewnątrz butli','N2O znajduje się w butli wyłącznie w stanie gazowym','Podtlenek azotu nie ulega skropleniu pod ciśnieniem w temperaturze pokojowej','Ciśnienie spada dopiero po całkowitym wyparowaniu fazy ciekłej N2O','W butli znajduje się automatyczny reduktor wyrównujący ciśnienie do zera',
+          'D','W butli (szarej, 51 atm) N2O jest skroplony — dopóki obecna jest ciecz, ciśnienie pary nasyconej jest stałe; spada dopiero po jej wyparowaniu (ok. 3/4 zużycia).','Larsen, wyd. 11, rozdz. 3.7.5, s. 38'),
+        q('L3-A-50','R3','3.7.5 Podtlenek azotu – maksymalne FI','Jakie jest maksymalne zalecane stężenie wdechowe (FI) podtlenku azotu podczas znieczulenia ogólnego?',
+          '80%','85%','60%','50%','70%',
+          'E','Maksymalne stężenie wdechowe N2O wynosi 70% (aby zapewnić co najmniej 30% O2 i uniknąć hipoksji).','Larsen, wyd. 11, rozdz. 3.7.5, s. 38–39'),
+        q('L3-A-51','R3','3.7.5 Podtlenek azotu – dyfuzja do jam ciała','Ile razy wyższy jest współczynnik rozdziału krew/gaz podtlenku azotu w porównaniu z azotem (co tłumaczy szybkie powiększanie odmy opłucnowej)?',
+          '34 razy','100 razy','5 razy','12 razy','2 razy',
+          'A','Współczynnik krew/gaz N2O (0,47) jest 34-krotnie wyższy niż azotu (0,015), więc N2O dyfunduje do zamkniętych przestrzeni powietrznych znacznie szybciej, niż azot z nich ucieka.','Larsen, wyd. 11, rozdz. 3.7.5, s. 39'),
+        q('L3-A-52','R3','3.7.5 Podtlenek azotu – odma opłucnowa','Jak szybko objętość odmy opłucnowej może wzrosnąć 2-krotnie podczas podawania 75% podtlenku azotu?',
+          'W ciągu 60 minut','W ciągu 10 minut','Objętość odmy maleje','W ciągu 3 godzin','W ciągu 12 godzin',
+          'B','Przy 75% N2O objętość odmy może się podwoić już w 10 minut (i potroić w 30 min) — N2O jest w odmie bezwzględnie przeciwwskazany.','Larsen, wyd. 11, rozdz. 3.7.5, s. 39'),
+        q('L3-A-53','R3','3.7.5 Podtlenek azotu – toksyczność','Którą witaminę nieodwracalnie utlenia długotrwałe podawanie podtlenku azotu (prowadząc do zahamowania syntetazy metioniny)?',
+          'Witaminę D3','Witaminę C','Witaminę B12','Witaminę K','Witaminę B1',
+          'C','N2O nieodwracalnie utlenia atom kobaltu w witaminie B12, inaktywując syntetazę metioniny (ryzyko zmian megaloblastycznych i neuropatii przy długiej ekspozycji).','Larsen, wyd. 11, rozdz. 3.7.5, s. 39–40'),
+        q('L3-A-54','R3','3.7.6 Ksenon – krew/gaz','Współczynnik rozdziału krew/gaz dla ksenonu wynosi:',
+          '0,69','0,42','0,47','0,14','1,46',
+          'D','Ksenon ma najniższy współczynnik rozdziału krew/gaz (0,14) spośród wszystkich gazów anestetycznych.','Larsen, wyd. 11, rozdz. 3.7.6, s. 40'),
+        q('L3-A-55','R3','3.7.6 Ksenon – MAC','Wartość MAC dla ksenonu wynosi:',
+          '104%','35%','50%','120%','71%',
+          'E','MAC ksenonu wynosi 71% — jest więc silniejszym anestetykiem niż podtlenek azotu (104%).','Larsen, wyd. 11, rozdz. 3.7.6, s. 40'),
+        q('L3-A-56','R3','3.7.6 Ksenon – MH i OUN','Która cecha odróżnia ksenon od lotnych anestetyków halogenowanych (izofluranu, sewofluranu, desfluranu)?',
+          'Nie wyzwala hipertermii złośliwej i nie jest metabolizowany','Silnie obniża ciśnienie tętnicze i kurczliwość serca','Ma wyższy współczynnik rozdziału krew/gaz niż izofluran','Jest najtańszym gazem anestetycznym w codziennej praktyce','Powoduje silną hepatotoksyczność przez kwas trójfluorooctowy',
+          'A','Ksenon nie wyzwala MH, nie ulega metabolizmowi i ma minimalny wpływ na układ krążenia (choć >60% może zwiększać CBF i ICP).','Larsen, wyd. 11, rozdz. 3.7.6, s. 40'),
+        q('L3-A-57','R3','3.8 Stadium pobudzenia podczas indukcji','Podczas wziewnego wprowadzenia do znieczulenia u pacjenta wystąpiło stadium pobudzenia (stadium II). Jakie jest prawidłowe postępowanie?',
+          'Odsysać energicznie gardło i tchawicę cewnikiem','Zwiększyć stężenie wdechowe anestetyku, unikać bodźców i nie zakładać rurki Guedela','Zastosować natychmiastową ekstubację','Zmniejszyć stężenie wdechowe anestetyku i założyć rurkę Guedela','Natychmiast przerwać podaż anestetyku i wykonać laryngoskopię',
+          'B','W stadium pobudzenia należy pogłębić znieczulenie (zwiększyć FI), unikać stymulacji i nie wprowadzać rurki ustno-gardłowej (ryzyko kurczu krtani).','Larsen, wyd. 11, rozdz. 3.8.1, s. 41'),
+        q('L3-A-58','R3','3.8 Ekstubacja','W którym momencie wyprowadzenia ze znieczulenia wziewnego NIE wolno wykonywać ekstubacji dotchawiczej?',
+          'Po uprzednim natlenieniu 100% tlenem','Po całkowitym odwróceniu bloku nerwowo-mięśniowego','W stadium pobudzenia (stadium II)','U pacjenta w pełni przytomnego z zachowanymi odruchami obronnymi','W głębokim znieczuleniu (przy właściwych wskazaniach i zabezpieczeniu)',
+          'C','Ekstubację wykonuje się albo u przytomnego pacjenta, albo w głębokim znieczuleniu — nigdy w stadium pobudzenia ze względu na wysokie ryzyko kurczu krtani, oskrzeli i wymiotów.','Larsen, wyd. 11, rozdz. 3.8.2, s. 42'),
+
+        // ==================== ROZDZIAŁ 4 (32 pytania) ====================
+        q('L4-A-01','R4','4.2.1 Propofol – czas infuzji butelki','Jaki jest maksymalny zalecany czas infuzji jednej butelki propofolu ze względu na ryzyko zakażenia?',
+          '12 godzin','24 godziny','4 godziny','48 godzin','6 godzin',
+          'A','Każda ampułka/butelka propofolu służy wyłącznie jednemu pacjentowi, a czas infuzji jednej butelki nie powinien przekraczać 12 godzin.','Larsen, wyd. 11, rozdz. 4.2.1, s. 46'),
+        q('L4-A-02','R4','4.2.2 Propofol – mechanizm działania','Z którą podjednostką receptora GABA_A wiąże się propofol, nasilając napływ jonów chlorkowych?',
+          'Podjednostką delta','Podjednostką beta','Podjednostką gamma','Podjednostką epsilon','Wyłącznie z receptorem GABA_B',
+          'B','Działanie nasenne propofolu wiąże się m.in. z wiązaniem z podjednostką beta receptora GABA_A (ponadto hamuje receptor NMDA).','Larsen, wyd. 11, rozdz. 4.2.2, s. 46'),
+        q('L4-A-03','R4','4.2.2 Propofol – synteza kortyzolu','Jak kliniczne dawki propofolu wpływają na syntezę kortyzolu w korze nadnerczy?',
+          'Hamują syntezę kortyzolu na 24 godziny już po pojedynczym bolusie','Zwiększają wydzielanie kortyzolu i aldosteronu','Nie wpływają na syntezę kortyzolu','Blokują odpowiedź nadnerczy na ACTH jak etomidat','Wywołują ostrą niewydolność nadnerczy po 1 godzinie wlewu',
+          'C','W przeciwieństwie do etomidatu, kliniczne dawki propofolu nie upośledzają syntezy kortyzolu w nadnerczach.','Larsen, wyd. 11, rozdz. 4.2.2, s. 46'),
+        q('L4-A-04','R4','4.2.3 Propofol – wpływ płci','Która grupa pacjentów budzi się szybciej po jednorazowym podaniu i ciągłej infuzji propofolu z powodu wyższego klirensu metabolicznego?',
+          'Mężczyźni','Seniorzy powyżej 75. r.ż.','Brak różnic zależnych od płci','Kobiety','Pacjenci z marskością wątroby',
+          'D','Wiek nie wpływa na metabolizm propofolu, ale płeć tak — kobiety mają wyższy klirens metaboliczny i budzą się szybciej niż mężczyźni.','Larsen, wyd. 11, rozdz. 4.2.3, s. 47'),
+        q('L4-A-05','R4','4.2.4 Propofol – alergia na soję','Czy alergia na soję stanowi według rozdziału 4.2.4 Larsena uzasadnione przeciwwskazanie do podania propofolu?',
+          'Tak – jest to bezwzględne przeciwwskazanie','Tylko w przypadku wlewu trwającego ponad 2 godziny','Tak – dotyczy wyłącznie emulsji MCT/LCT','Tak – wyłącznie u dzieci poniżej 16. roku życia','Nie – rafinacja usuwa białka sojowe poniżej granicy wykrywalności',
+          'E','Pogląd o przeciwwskazaniu przy alergii na soję jest nieuzasadniony, ponieważ zawartość białek w rafinowanym oleju sojowym nie wywołuje reakcji alergicznych.','Larsen, wyd. 11, rozdz. 4.2.4, s. 47'),
+        q('L4-A-06','R4','4.2.4 Propofol – ból iniekcyjny','Który sposób NIE zmniejsza istotnie bólu podczas wstrzykiwania propofolu?',
+          'Rozcieńczenie 0,9% NaCl lub 5% glukozą','Dodatek 1% roztworu lidokainy','Podanie do większej żyły zgięcia łokciowego zamiast grzbietu dłoni','Zastosowanie emulsji MCT/LCT (Propofol-Lipuro)','Zastosowanie gotowego roztworu 0,5% u dzieci',
+          'A','Rozcieńczenie NaCl lub glukozą nie zmniejsza istotnie bólu iniekcyjnego (w przeciwieństwie do emulsji MCT/LCT, preparatu 0,5% u dzieci czy lidokainy).','Larsen, wyd. 11, rozdz. 4.2.1 i 4.2.4, s. 46–47'),
+        q('L4-A-07','R4','4.2.4 PRIS – limity AkdA (2004)','Poniżej jakiego wieku propofol jest przeciwwskazany do sedacji na OIT (wg zaleceń AkdA 2004)?',
+          'Poniżej 18. roku życia','Poniżej 16. roku życia','Poniżej 12. roku życia','Poniżej 3. roku życia','Poniżej 1. roku życia',
+          'B','Propofolu nie należy stosować do sedacji w ramach intensywnej terapii u dzieci poniżej 16. roku życia (do indukcji znieczulenia dopuszczony >1. m.ż.).','Larsen, wyd. 11, rozdz. 4.2.4, s. 48'),
+        q('L4-A-08','R4','4.2.4 PRIS – dawka i czas u dorosłych','Jakie są maksymalne limity dawki i czasu sedacji propofolem u dorosłych na OIT według zaleceń AkdA (2004)?',
+          'Maks. 10 mg/kg m.c./godz. przez maks. 3 dni','Maks. 6 mg/kg m.c./godz. bez limitu czasu','Maks. 4 mg/kg m.c./godz. przez maks. 7 dni','Maks. 2 mg/kg m.c./godz. przez maks. 48 godzin','Maks. 8 mg/kg m.c./godz. przez maks. 14 dni',
+          'C','U dorosłych (od 17. r.ż.) podczas sedacji na OIT nie należy przekraczać 4 mg/kg m.c./godz. ani czasu podawania 7 dni.','Larsen, wyd. 11, rozdz. 4.2.4, s. 48'),
+        q('L4-A-09','R4','4.3.1 Tiopental – pH roztworu','Jakie pH ma 2,5% roztwór tiopentalu sodu przygotowany do podania dożylnego?',
+          'Ok. 4,5 (silnie kwaśne)','Ok. 7,4 (obojętne)','Ok. 8,5 (słabo zasadowe)','Ok. 11 (silnie zasadowe)','Ok. 6,6 (lekko kwaśne)',
+          'D','Preparat zawiera węglan sodu zapobiegający wytrącaniu wolnego kwasu pod wpływem CO2, przez co roztwór ma silnie zasadowe pH ok. 11.','Larsen, wyd. 11, rozdz. 4.3.1, s. 49'),
+        q('L4-A-10','R4','4.3.2 Tiopental – analgezja','Jaki efekt na odczuwanie bólu somatycznego mogą wywoływać subanestetyczne dawki barbituranów?',
+          'Analgezję trzewną bez wpływu na ból somatyczny','Brak jakiegokolwiek wpływu na percepcję bólu','Efekt zbliżony do ketaminy','Silną analgezję somatyczną','Zwiększoną wrażliwość na ból (hiperalgezję)',
+          'E','Subanestetyczne dawki barbituranów nie działają przeciwbólowo, a wręcz mogą wywoływać hiperalgezję.','Larsen, wyd. 11, rozdz. 4.3.2, s. 49'),
+        q('L4-A-11','R4','4.3.2 Tiopental – zużycie O2 przez serce','Jak kliniczne dawki tiopentalu wpływają na zużycie tlenu przez mięsień sercowy i przepływ wieńcowy u pacjentów ze zdrowym sercem?',
+          'Zwiększają oba parametry o ok. 50%','Zmniejszają oba parametry o ok. 50%','Nie wpływają na żaden z tych parametrów','Nie zmieniają zużycia tlenu, zwiększając przepływ o 20%','Zmniejszają zużycie tlenu o 25%',
+          'A','Wskutek odruchowej tachykardii tiopental zwiększa zużycie tlenu przez mięsień sercowy i przepływ wieńcowy o ok. 50%.','Larsen, wyd. 11, rozdz. 4.3.2, s. 50'),
+        q('L4-A-12','R4','4.3.5 Tiopental – wstrzyknięcie dotętnicze','Jakie jest natychmiastowe postępowanie po omyłkowym wstrzyknięciu dotętniczym tiopentalu?',
+          'Wyłącznie obserwacja bez podawania leków','Wstrzyknięcie do tętnicy soli fizjologicznej (rozcieńczenie) i lidokainy','Natychmiastowe usunięcie kaniuli i założenie opaski uciskowej','Podanie adrenaliny dotętniczo','Podanie 8,4% wodorowęglanu sodu do tętnicy',
+          'B','Natychmiast rozcieńczyć lek solą fizjologiczną przez pozostawioną kaniulę i podać rozszerzającą naczynia lidokainę (ew. heparynę / blokadę współczulną).','Larsen, wyd. 11, rozdz. 4.3.5, s. 52'),
+        q('L4-A-13','R4','4.3.5 Barbiturany – porfiria','W której chorobie metabolicznej barbiturany są bezwzględnie przeciwwskazane z powodu nasilania syntezy porfiryn?',
+          'Dnie moczanowej','Chorobie Wilsona','Ostrej porfirii przerywanej i porfirii mieszanej','Niedoczynności tarczycy','Cukrzycy typu 1',
+          'C','Barbiturany indukują enzymy mikrosomalne i nasilają syntezę porfiryn, mogąc wywołać śmiertelny atak ostrej porfirii przerywanej lub mieszanej.','Larsen, wyd. 11, rozdz. 4.3.5, s. 52'),
+        q('L4-A-14','R4','4.4.1 Etomidat-Lipuro','Którego działania niepożądanego NIE eliminuje zastosowanie emulsji tłuszczowej Etomidat-Lipuro (w porównaniu z roztworem w glikolu propylenowym)?',
+          'Podrażnienia ściany żyły','Uczucia pieczenia w miejscu wkłucia','Wszystkich wymienionych w równym stopniu','Mioklonii i ruchów mimowolnych','Bólu podczas wstrzykiwania',
+          'D','Emulsja tłuszczowa Etomidat-Lipuro znosi ból iniekcyjny i podrażnienie żył, ale nie wpływa na mioklonie ani ruchy mimowolne.','Larsen, wyd. 11, rozdz. 4.4.1, s. 53'),
+        q('L4-A-15','R4','4.4.2 Etomidat – układ krążenia (Tab. 4.3)','Który anestetyk dożylny wykazuje NAJSŁABSZY wpływ na układ sercowo-naczyniowy (największą stabilność hemodynamiczną)?',
+          'Tiopental','Ketamina','Propofol','Droperidol','Etomidat',
+          'E','Według tab. 4.3 etomidat nie zmienia MAP, HR, CO, kurczliwości ani SVR, a ukrwienie wieńcowe wzrasta o ~20% bez wzrostu MVO2.','Larsen, wyd. 11, rozdz. 4.4.2, tab. 4.3, s. 54'),
+        q('L4-A-16','R4','4.4.2 Etomidat – kora nadnerczy','Dlaczego etomidat NIE powinien być podawany w ciągłej infuzji?',
+          'Hamuje czynność kory nadnerczy (spadek kortyzolu i aldosteronu)','Wywołuje zespół po wlewie analogiczny do PRIS','Ulega kumulacji w płucach z obrzękiem pęcherzyków','Powoduje ciężką hipotensję i bradykardię','Wywołuje napady drgawkowe w zapisie EEG',
+          'A','Etomidat już po dawce indukcyjnej blokuje odpowiedź kory nadnerczy na ACTH (spadek kortyzolu i aldosteronu), dlatego nie stosuje się go we wlewie ciągłym.','Larsen, wyd. 11, rozdz. 4.4.2 i 4.4.4, s. 54–55'),
+        q('L4-A-17','R4','4.4.3 Etomidat – interakcja z fentanylem','Jak połączenie etomidatu z fentanylem wpływa na farmakokinetykę etomidatu?',
+          'Nie wpływa na klirens ani czas budzenia','Zmniejsza klirens etomidatu i wydłuża okres budzenia','Przyspiesza klirens etomidatu i skraca budzenie','Znosi zahamowanie kory nadnerczy','Powoduje wytrącenie osadu w osoczu',
+          'B','Połączenie etomidatu z fentanylem zmniejsza klirens etomidatu i wydłuża czas wybudzania.','Larsen, wyd. 11, rozdz. 4.4.3, s. 54'),
+        q('L4-A-18','R4','4.5.2 Ketamina – analgezja','Na który rodzaj bólu ketamina działa SILNIEJ?',
+          'Jednakowo na oba rodzaje bólu','Ketamina nie ma działania przeciwbólowego','Na ból somatyczny niż trzewny','Na ból trzewny niż somatyczny','Wyłącznie na ból neuropatyczny',
+          'C','Ketamina jest jedynym anestetykiem i.v. o silnym działaniu przeciwbólowym, przy czym działa silniej na ból somatyczny niż trzewny.','Larsen, wyd. 11, rozdz. 4.5.2, s. 55'),
+        q('L4-A-19','R4','4.5.2 Ketamina – krążenie','Dlaczego ketamina jest bezwzględnie przeciwwskazana w chorobie niedokrwiennej serca?',
+          'Wywołuje ciężką bradykardię i spadek rzutu serca','Obniża ciśnienie rozkurczowe w aorcie o 50%','Powoduje bezpośredni skurcz tętnic wieńcowych','Zwiększa zużycie tlenu przez mięsień sercowy nawet do 70% (tachykardia, wzrost BP)','Uwalnia duże ilości histaminy',
+          'D','Ketamina pobudza układ współczulny (HR +37%, MAP +30%), zwiększając zużycie tlenu przez mięsień sercowy nawet do 70%.','Larsen, wyd. 11, rozdz. 4.5.2 i 4.5.4, s. 56–57'),
+        q('L4-A-20','R4','4.5.2 Ketamina – pełny żołądek','Czy ketamina w dawkach znieczulających gwarantuje ochronę przed zachłyśnięciem u niezaintubowanego pacjenta z pełnym żołądkiem?',
+          'Tak – wyłącznie dla enancjomeru (S)-ketaminy','Tak – pod warunkiem jednoczesnego podania atropiny','Tak – wyłącznie przy podaniu domięśniowym','Tak – odruchy krtaniowe są zawsze w pełni sprawne','Nie – nie wolno jej stosować u pacjenta z pełnym żołądkiem bez intubacji',
+          'E','Mimo zachowanego napięcia mięśni górnych dróg oddechowych, u niezaintubowanego pacjenta po ketaminie może dojść do aspiracji.','Larsen, wyd. 11, rozdz. 4.5.2, s. 56'),
+        q('L4-A-21','R4','4.5.2 Ketamina – neurotoksyczność','U której grupy pacjentów ketamina jest przeciwwskazana według Larsena z powodu potencjalnej neurotoksyczności na rozwijający się mózg?',
+          'U noworodków i małych dzieci','U pacjentów z oparzeniami','U pacjentów w wieku 20–40 lat','U pacjentów we wstrząsie hipowolemicznym','U pacjentów z astmą oskrzelową',
+          'A','Dane doświadczalne wskazują na możliwe działanie neurodegeneracyjne na rozwijający się mózg, stąd przeciwwskazanie u noworodków i małych dzieci.','Larsen, wyd. 11, rozdz. 4.5.2, s. 57'),
+        q('L4-A-22','R4','4.5.3 Ketamina – metabolit i interakcja','Jak nazywa się główny, aktywny farmakologicznie metabolit ketaminy (stanowiący ok. 80%)?',
+          'Dehydroketamina','Norketamina','Hydroksyketamina','Kwas ketaminowy','Fencyklidyna',
+          'B','Norketamina stanowi ok. 80% metabolitów ketaminy i nadal wykazuje aktywność farmakologiczną.','Larsen, wyd. 11, rozdz. 4.5.3, s. 57'),
+        q('L4-A-23','R4','4.5.5 (S)-ketamina vs racemat','Jaka dawka (S)-ketaminy (eutomeru) jest potrzebna do uzyskania efektu równoważnego racematowi ketaminy?',
+          'Dziesięciokrotnie mniejsza dawka niż racematu','Taka sama dawka jak racematu (1–2 mg/kg m.c. i.v.)','Połowa dawki racematu (indukcja 0,5–1 mg/kg m.c. i.v.)','Dwukrotnie większa dawka niż racematu','Wyłącznie dawka domięśniowa 6 mg/kg m.c.',
+          'C','(S)-ketamina działa 3–4× silniej niż (R)-ketamina, wymaga połowy dawki racematu (0,5–1 mg/kg i.v.), szybciej się metabolizuje i ma krótszy czas budzenia.','Larsen, wyd. 11, rozdz. 4.5.5, s. 58'),
+        q('L4-A-24','R4','4.6.2 Benzodiazepiny – zajęcie receptorów','Jaki odsetek zajęcia receptorów benzodiazepinowych prowadzi do działania nasennego lub utraty świadomości?',
+          'Poniżej 10%','Około 20%','30–50%','Ponad 60%','Wyłącznie 100%',
+          'D','Zajęcie 20% receptorów daje anksjolizę, 30–50% sedację, a ponad 60% działanie nasenne lub utratę świadomości.','Larsen, wyd. 11, rozdz. 4.6.2, s. 59'),
+        q('L4-A-25','R4','4.6.3 Diazepam – nawrót senności','Jaki mechanizm odpowiada za ponowny wzrost stężenia diazepamu w osoczu i nawrót senności po 6–8 godzinach od podania?',
+          'Rozpad kompleksu z flumazenilem','Przekształcenie w midazolam w płucach','Zahamowanie filtracji kłębuszkowej w nerkach','Uwalnianie leku z erytrocytów','Recyrkulacja jelitowo-wątrobowa (wydalanie z żółcią i ponowne wchłanianie)',
+          'E','Ponowny wzrost stężenia diazepamu po 6–8 h wynika z recyrkulacji jelitowo-wątrobowej (nasilanej przez obecność pokarmu w jelicie) oraz aktywnych metabolitów.','Larsen, wyd. 11, rozdz. 4.6.3, s. 61'),
+        q('L4-A-26','R4','4.6.3 Farmakokinetyka benzodiazepin (Tab. 4.6)','Która benzodiazepina jest rozpuszczalna w wodzie, ma najkrótszy okres połowiczej eliminacji (2–4 h) i najwyższy klirens (tab. 4.6)?',
+          'Midazolam','Klonazepam','Lorazepam','Diazepam','Flunitrazepam',
+          'A','Midazolam jest rozpuszczalny w wodzie (bezbolesna iniekcja), ma t1/2 2–4 h i klirens 6–8 ml/kg/min (diazepam: 24–57 h, Cl 0,2–0,5).','Larsen, wyd. 11, rozdz. 4.6.1 i 4.6.3, tab. 4.6, s. 59–61'),
+        q('L4-A-27','R4','4.6.4 Benzodiazepiny – prowadzenie pojazdów','Przez jaki minimalny czas po pojedynczym wstrzyknięciu midazolamu, flunitrazepamu lub diazepamu pacjent NIE może prowadzić pojazdów?',
+          'Co najmniej 72 godziny','Co najmniej 12 godzin','Co najmniej 2 godziny','Co najmniej 4 godziny','Co najmniej 6 godzin',
+          'B','Wszystkie trzy leki upośledzają zdolność prowadzenia pojazdów mechanicznych przez co najmniej 12 godzin po pojedynczej dawce.','Larsen, wyd. 11, rozdz. 4.6.4, s. 61'),
+        q('L4-A-28','R4','4.6.5 Flumazenil – okres półtrwania i resedacja','Ile wynosi okres półtrwania flumazenilu w osoczu (co stwarza ryzyko powtórnej sedacji)?',
+          'Około 8 godzin','Około 24 godzin','Około 1 godziny','Około 12 godzin','Około 4 godzin',
+          'C','Flumazenil ma t1/2 ok. 1 godziny (3 mg działają ok. 45–90 min), dlatego po jego podaniu możliwy jest nawrót sedacji (resedacja).','Larsen, wyd. 11, rozdz. 4.6.5, s. 62'),
+        q('L4-A-29','R4','4.6.5 Flumazenil – dawkowanie lecznicze','Jakie jest zalecane dawkowanie lecznicze flumazenilu do antagonizowania działania benzodiazepin?',
+          '0,01 mg/kg m.c. wyłącznie domięśniowo','5 mg i.v. w szybkim wstrzyknięciu','0,5 mg doustnie co 6 godzin','0,1–0,2 mg i.v., ew. powtarzać do maks. 3,0 mg','1–2 mg i.v. w pojedynczym bolusie, maks. 10 mg',
+          'D','Lecznicze antagonizowanie: 0,1–0,2 mg i.v., powtarzane do maks. 3,0 mg (w różnicowaniu śpiączki: 0,5–1 mg i.v.).','Larsen, wyd. 11, rozdz. 4.6.5, s. 62'),
+        q('L4-A-30','R4','4.7 Droperidol – dawkowanie PONV','Jakie jest współczesne dawkowanie droperidolu (dehydrobenzperidolu) w profilaktyce i leczeniu PONV?',
+          '2,5–5 mg i.v.','0,1 mg/kg m.c. i.v.','15–20 mg i.v.','5–10 mg i.v.','0,625–1,25 mg i.v.',
+          'E','Obecnie droperidol stosuje się w małych dawkach przeciwwymiotnych: 0,625–1,25 mg i.v.','Larsen, wyd. 11, rozdz. 4.7.4, s. 64'),
+        q('L4-A-31','R4','4.7 Droperidol – czas działania vs t1/2','Jak długo utrzymują się działania biologiczne (w tym ryzyko objawów pozapiramidowych) po pojedynczym wstrzyknięciu droperidolu mimo t1/2 w osoczu 2,5 godz.?',
+          'Dłużej niż 24 godziny','Maksymalnie 2,5 godziny','Około 4–6 godzin','Do 30 minut','Około 8–10 godzin',
+          'A','Mimo okresu półtrwania w osoczu 2,5 godz., droperidol kumuluje się w mózgu i jego działania biologiczne utrzymują się ponad 24 godziny.','Larsen, wyd. 11, rozdz. 4.7.2–4.7.3, s. 63'),
+        q('L4-A-32','R4','4.7 Droperidol – EKG','Jakie groźne zaburzenie w zapisie EKG może wywołać droperidol?',
+          'Zahamowanie zatokowe z asystolią','Wydłużenie odstępu QTc z ryzykiem torsade de pointes','Uniesienie odcinka ST w odprowadzeniach przedsercowych','Blok prawej odnogi pęczka Hisa','Skrócenie odstępu QTc z migotaniem przedsionków',
+          'B','Droperidol może wydłużać odstęp QTc i prowokować częstoskurcz komorowy typu torsade de pointes.','Larsen, wyd. 11, rozdz. 4.7.4, s. 64'),
+
+        // ==================== PEDIATRIA PTAiIT 2025 (5 pytań) ====================
+        q('PED-01','PED','cRSI u dzieci','Co odróżnia kontrolowaną szybką indukcję (cRSI) u dzieci od klasycznej RSI dorosłych?',
+          'Delikatna wentylacja przez maskę (ciśnienie <10–12 cmH2O) po indukcji i zwiotczeniu zamiast bezdechu','Całkowity zakaz preoksygenacji przed indukcją','Obowiązkowy rękoczyn Sellicka u każdego niemowlęcia','Stosowanie wyłącznie suksametonium bez zwiotczających niedepolaryzujących','Brak konieczności dostępu dożylnego',
+          'A','W cRSI u dzieci unika się głębokiej hipoksji poprzez delikatną wentylację niskim ciśnieniem (<10–12 cmH2O) i rezygnację z rutynowego rękoczynu Sellicka.','Wytyczne PTAiIT / ESAIC · Anestezjologia dziecięca'),
+        q('PED-02','PED','Natlenianie bezdechowe','Jaki jest główny cel natleniania bezdechowego (apnoeic oxygenation) podczas intubacji noworodków i niemowląt?',
+          'Eliminacja CO2 z pęcherzyków płucnych w czasie bezdechu','Wydłużenie bezpiecznego czasu bezdechu i zmniejszenie ryzyka desaturacji','Obniżenie ciśnienia w drogach oddechowych poniżej zera','Zastąpienie preoksygenacji przed indukcją','Zwiększenie wchłaniania anestetyków wziewnych',
+          'B','Dzieci mają małe FRC i wysokie zużycie O2 — podaż tlenu w czasie bezdechu istotnie wydłuża czas do desaturacji.','Wytyczne PTAiIT / ESAIC · Drogi oddechowe u dzieci'),
+        q('PED-03','PED','Rurki z mankietem u dzieci','Jakie jest współczesne stanowisko dotyczące stosowania rurek intubacyjnych z mankietem (Microcuff) u niemowląt i dzieci?',
+          'Są bezwzględnie przeciwwskazane poniżej 8. roku życia','Wymagają utrzymywania ciśnienia w mankiecie powyżej 40 cmH2O','Są bezpieczne i zalecane przy kontroli ciśnienia w mankiecie (zwykle ≤20 cmH2O)','Zwiększają częstość ponownych intubacji i przecieku','Stosuje się je wyłącznie u młodzieży powyżej 14. roku życia',
+          'C','Nowoczesne rurki z mankietem niskociśnieniowym (np. Microcuff) zmniejszają liczbę wymian rurki i poprawiają szczelność przy kontroli ciśnienia ≤20 cmH2O.','Wytyczne PTAiIT / ESAIC · Anestezjologia dziecięca'),
+        q('PED-04','PED','Głodzenie przedoperacyjne','Jaki jest minimalny czas głodzenia przed planowym znieczuleniem dziecka dla płynów klarownych (reguła 1–3–4–6)?',
+          '6 godzin','4 godziny','3 godziny','1 godzina','8 godzin',
+          'D','Współczesne wytyczne (ESAIC/PTAiIT) skracają czas powstrzymywania się od płynów klarownych u dzieci do 1 godziny (mleko matki 3 h, mieszanka/lekki posiłek 4 h, pokarmy stałe 6 h).','Wytyczne ESAIC / PTAiIT · Głodzenie przedoperacyjne'),
+        q('PED-05','PED','Płynoterapia śródoperacyjna','Jaki płyn jest płynem z wyboru do podstawowej płynoterapii śródoperacyjnej u dzieci?',
+          '0,9% NaCl bez dodatków','5% roztwór glukozy w wodzie','Roztwór hipotoniczny 0,18% NaCl z 4% glukozą','Koloid hydroksyetylowanej skrobi (HES)','Zbilansowany izotoniczny krystaloid (ew. z dodatkiem 1–2,5% glukozy u najmłodszych)',
+          'E','Zaleca się zbilansowane krystaloidy izotoniczne (ryzyko hiponatremii po płynach hipotonicznych), z dodatkiem 1–2,5% glukozy u noworodków/niemowląt z ryzykiem hipoglikemii.','Wytyczne PTAiIT / ESAIC · Płynoterapia dzieci')
+      ];
+
+      // Domyślny stan aplikacji
+      function defaultState() {
+        return {
+          theme: 'dark',
+          doneCount: 0,
+          okCount: 0,
+          errCount: 0,
+          dontKnowCount: 0,
+          lastSavedIso: null,
+          srs: {},
+          snoozedChapters: {},
+          cemChecked: {}
+        };
+      }
+
+      var state = defaultState();
+
+      // Ładowanie zapisanego stanu
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state = Object.assign(defaultState(), parsed);
+            if (!state.srs) state.srs = {};
+            if (!state.snoozedChapters) state.snoozedChapters = {};
+            if (!state.cemChecked) state.cemChecked = {};
+          }
+        } catch (e) {
+          state = defaultState();
+        }
+      }
+
+      function persistState(showFeedback) {
+        try {
+          state.lastSavedIso = new Date().toISOString();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          refreshStats();
+          if (showFeedback) showToast('Zapisano postęp (' + formatTimeHHMM(state.lastSavedIso) + ')');
+        } catch (e) {
+          if (showFeedback) showToast('Błąd zapisu w pamięci przeglądarki');
+        }
+      }
+
+      // Zmienne aktywnej sesji
+      var activeView = 'overview';
+      var activeFilter = 'NEW_ALL';
+      var quizActive = false;
+      var queue = [];
+      var qIndex = 0;
+      var answeredChoice = null;
+      var uncertainFlag = false;
+      var seriesFinished = false;
+      var sessionStartMs = Date.now();
+      var sessionFinishedMs = null;
+      var sessionDone = 0;
+      var sessionOk = 0;
+      var sessionErr = 0;
+      var sessionDontKnow = 0;
+      var sessionAnswers = {};
+      var openCemBlocks = { 'CEM-01': true };
+      var resetArmed = false;
+
+      // Pomocniki tekstowe i czasowe
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatTimeHHMM(iso) {
+        if (!iso) return '—';
+        try {
+          var d = new Date(iso);
+          return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        } catch (e) {
+          return '—';
+        }
+      }
+
+      function formatDuration(ms) {
+        var totalSec = Math.max(0, Math.round((ms || 0) / 1000));
+        var mins = Math.floor(totalSec / 60);
+        var secs = totalSec % 60;
+        if (mins <= 0) return secs + ' s';
+        return mins + ' min ' + String(secs).padStart(2, '0') + ' s';
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2300);
+      }
+
+      // Motyw jasny/ciemny
+      function applyTheme() {
+        var htmlEl = document.documentElement;
+        if (state.theme === 'light') {
+          htmlEl.classList.remove('dark');
+        } else {
+          htmlEl.classList.add('dark');
+        }
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        persistState(false);
+      }
+
+      // Odroczenie działu na 30 dni
+      function isChapterSnoozed(chKey) {
+        var until = state.snoozedChapters[chKey];
+        return !!(until && until > Date.now());
+      }
+
+      function toggleSnoozeChapter(chKey) {
+        if (isChapterSnoozed(chKey)) {
+          delete state.snoozedChapters[chKey];
+          showToast('Wznowiono dział: ' + getFilterLabel(chKey));
+        } else {
+          state.snoozedChapters[chKey] = Date.now() + 30 * 24 * 60 * 60 * 1000;
+          showToast('Odroczono dział na 30 dni');
+        }
+        persistState(false);
+        renderChaptersView();
+        if (!quizActive) renderQuizCard();
+      }
+
+      // Kolejki pytań (SRS, błędne, nowe, konkretne rozdziały)
+      function getSrsDueQuestions() {
+        var now = Date.now();
+        return QUESTIONS.filter(function (item) {
+          if (isChapterSnoozed(item.chapter)) return false;
+          var rec = state.srs[item.id];
+          return rec && rec.nextDueMs && rec.nextDueMs <= now;
+        });
+      }
+
+      function getWrongQuestions() {
+        return QUESTIONS.filter(function (item) {
+          if (isChapterSnoozed(item.chapter)) return false;
+          var rec = state.srs[item.id];
+          return rec && rec.lastOk === false;
+        });
+      }
+
+      function getNewQuestions(chKey) {
+        return QUESTIONS.filter(function (item) {
+          if (chKey && chKey !== 'ALL') {
+            if (item.chapter !== chKey) return false;
+          } else if (isChapterSnoozed(item.chapter)) {
+            return false;
+          }
+          return !state.srs[item.id];
+        });
+      }
+
+      function buildQueue(filterKey) {
+        if (filterKey === 'SRS_DUE') return getSrsDueQuestions().slice();
+        if (filterKey === 'WRONG') return getWrongQuestions().slice();
+        if (filterKey === 'NEW_ALL') return getNewQuestions('ALL');
+        if (filterKey && filterKey.indexOf('NEW_') === 0) {
+          return getNewQuestions(filterKey.slice(4));
+        }
+        if (filterKey === 'ALL') {
+          return QUESTIONS.filter(function (item) { return !isChapterSnoozed(item.chapter); });
+        }
+        return QUESTIONS.filter(function (item) { return item.chapter === filterKey; });
+      }
+
+      function getFilterLabel(filterKey) {
+        if (filterKey === 'ALL') return 'Wszystkie aktywne pytania';
+        if (filterKey === 'SRS_DUE') return 'Powtórki SRS na dziś';
+        if (filterKey === 'WRONG') return 'Powtórka błędnych pytań';
+        if (filterKey === 'NEW_ALL') return 'Nowe pytania (wszystkie)';
+        if (filterKey && filterKey.indexOf('NEW_') === 0) {
+          return 'Nowe · ' + getFilterLabel(filterKey.slice(4));
+        }
+        for (var i = 0; i < CHAPTERS.length; i++) {
+          if (CHAPTERS[i].key === filterKey) return CHAPTERS[i].title;
+        }
+        return filterKey;
+      }
+
+      // Aktualizacja SRS po odpowiedzi
+      function updateSrsForQuestion(qId, isCorrect) {
+        var rec = state.srs[qId] || { box: 0, attempts: 0, ok: 0, lastOk: null, nextDueMs: 0 };
+        rec.attempts += 1;
+        if (isCorrect) {
+          rec.ok += 1;
+          rec.lastOk = true;
+          rec.box = Math.min(SRS_INTERVALS.length - 1, rec.box + 1);
+        } else {
+          rec.lastOk = false;
+          rec.box = 0;
+        }
+        var days = SRS_INTERVALS[rec.box] || 1;
+        rec.nextDueMs = Date.now() + days * 24 * 60 * 60 * 1000;
+        state.srs[qId] = rec;
+        return days;
+      }
+
+      // Statystyki górne
+      function refreshStats() {
+        var doneEl = document.getElementById('stat-done');
+        var pctEl = document.getElementById('stat-pct');
+        var errEl = document.getElementById('stat-err');
+        var savedEl = document.getElementById('stat-saved');
+        if (doneEl) doneEl.textContent = String(state.doneCount);
+        var pct = state.doneCount > 0 ? Math.round((state.okCount / state.doneCount) * 100) : 0;
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (errEl) errEl.textContent = String(state.errCount);
+        if (savedEl) savedEl.textContent = formatTimeHHMM(state.lastSavedIso);
+      }
+
+      // Nawigacja między widokami i szufladą
+      function openDrawer() {
+        document.getElementById('drawer').classList.add('open');
+        document.getElementById('drawer-backdrop').classList.add('open');
+      }
+
+      function closeDrawer() {
+        document.getElementById('drawer').classList.remove('open');
+        document.getElementById('drawer-backdrop').classList.remove('open');
+      }
+
+      function navigateTo(viewName) {
+        activeView = viewName;
+        var views = ['overview', 'chapters', 'cem', 'backup'];
+        for (var i = 0; i < views.length; i++) {
+          var sec = document.getElementById('view-' + views[i]);
+          if (sec) sec.style.display = views[i] === viewName ? 'block' : 'none';
+        }
+        var navBtns = document.querySelectorAll('.nav-item[data-view]');
+        for (var j = 0; j < navBtns.length; j++) {
+          if (navBtns[j].getAttribute('data-view') === viewName) {
+            navBtns[j].classList.add('active');
+          } else {
+            navBtns[j].classList.remove('active');
+          }
+        }
+        closeDrawer();
+        if (viewName === 'chapters') renderChaptersView();
+        if (viewName === 'cem') renderCemView();
+        if (viewName === 'overview') renderQuizCard();
+      }
+
+      // Ekran startowy oraz start nowej serii
+      function showStartScreen() {
+        quizActive = false;
+        seriesFinished = false;
+        answeredChoice = null;
+        uncertainFlag = false;
+        navigateTo('overview');
+        renderQuizCard();
+      }
+
+      function startNewSeries(filterKey) {
+        activeFilter = filterKey || 'NEW_ALL';
+        quizActive = true;
+        queue = buildQueue(activeFilter);
+        qIndex = 0;
+        answeredChoice = null;
+        uncertainFlag = false;
+        seriesFinished = false;
+        sessionStartMs = Date.now();
+        sessionFinishedMs = null;
+        sessionDone = 0;
+        sessionOk = 0;
+        sessionErr = 0;
+        sessionDontKnow = 0;
+        sessionAnswers = {};
+        navigateTo('overview');
+        renderQuizCard();
+      }
+
+      // Obsługa odpowiedzi i nawigacji w quizie
+      function submitAnswer(choiceKey) {
+        if (!queue.length || seriesFinished || answeredChoice !== null) return;
+        var current = queue[qIndex];
+        if (!current) return;
+
+        answeredChoice = choiceKey;
+        var isDontKnow = choiceKey === 'DONT_KNOW';
+        var isCorrect = !isDontKnow && choiceKey === current.correct;
+
+        state.doneCount += 1;
+        sessionDone += 1;
+        if (isCorrect) {
+          state.okCount += 1;
+          sessionOk += 1;
+        } else {
+          state.errCount += 1;
+          sessionErr += 1;
+          if (isDontKnow) {
+            state.dontKnowCount += 1;
+            sessionDontKnow += 1;
+          }
+        }
+
+        var nextDays = updateSrsForQuestion(current.id, isCorrect);
+        sessionAnswers[qIndex] = {
+          choice: choiceKey,
+          uncertain: uncertainFlag,
+          srsDays: nextDays
+        };
+
+        persistState(false);
+        renderQuizCard(nextDays);
+      }
+
+      function prevQuestion() {
+        if (qIndex <= 0 || seriesFinished) return;
+        qIndex -= 1;
+        var saved = sessionAnswers[qIndex];
+        if (saved) {
+          answeredChoice = saved.choice;
+          uncertainFlag = !!saved.uncertain;
+          renderQuizCard(saved.srsDays);
+        } else {
+          answeredChoice = null;
+          uncertainFlag = false;
+          renderQuizCard();
+        }
+      }
+
+      function advanceQuestion() {
+        if (!queue.length) return;
+        if (qIndex + 1 >= queue.length) {
+          seriesFinished = true;
+          sessionFinishedMs = Date.now();
+          persistState(false);
+          renderQuizCard();
+          return;
+        }
+        qIndex += 1;
+        var saved = sessionAnswers[qIndex];
+        if (saved) {
+          answeredChoice = saved.choice;
+          uncertainFlag = !!saved.uncertain;
+          renderQuizCard(saved.srsDays);
+        } else {
+          answeredChoice = null;
+          uncertainFlag = false;
+          renderQuizCard();
+        }
+      }
+
+      // Renderowanie głównej karty: Ekran startowy / Ekran finałowy / Aktywne pytanie
+      function renderQuizCard(srsDaysJustSet) {
+        var box = document.getElementById('quiz-card');
+        if (!box) return;
+
+        // 1. EKRAN STARTOWY
+        if (!quizActive) {
+          var dueCount = getSrsDueQuestions().length;
+          var wrongCount = getWrongQuestions().length;
+          var newAllCount = getNewQuestions('ALL').length;
+
+          var chapterBtnsHtml = '';
+          for (var c = 0; c < CHAPTERS.length; c++) {
+            var ch = CHAPTERS[c];
+            var chNew = getNewQuestions(ch.key).length;
+            var chTotal = QUESTIONS.filter(function (x) { return x.chapter === ch.key; }).length;
+            chapterBtnsHtml +=
+              '<button type="button" class="btn btn-sm" data-start-mode="NEW_' + ch.key + '"' + (chNew === 0 ? ' disabled' : '') + '>' +
+                escapeHtml(ch.short) + ' (' + chNew + '/' + chTotal + ')' +
+              '</button>';
+          }
+
+          box.innerHTML =
+            '<div style="padding:4px 0;">' +
+              '<div style="text-align:center;margin-bottom:18px;">' +
+                '<span style="display:inline-block;font-size:11px;font-weight:800;letter-spacing:0.06em;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:8px;">EKRAN STARTOWY</span>' +
+                '<h1 style="margin:0 0 6px;font-size:20px;font-weight:800;">Wybierz tryb nauki</h1>' +
+                '<p style="margin:0;font-size:13px;color:var(--muted);">Zacznij od zaplanowanych powtórek SRS albo rób nowe pytania z wybranego rozdziału.</p>' +
+              '</div>' +
+              '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">' +
+                // Karta A: Rozpocznij powtórki
+                '<div class="subcard" style="padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">' +
+                  '<div>' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+                      '<strong style="font-size:16px;">🔁 Rozpocznij powtórki</strong>' +
+                      '<span style="font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);">' + dueCount + ' na dziś</span>' +
+                    '</div>' +
+                    '<p style="margin:0 0 8px;font-size:13px;color:var(--muted);line-height:1.45;">' +
+                      (dueCount > 0
+                        ? 'Masz ' + dueCount + ' pytań gotowych do powtórki SRS.'
+                        : 'Brak zaległych powtórek SRS na dziś.') +
+                    '</p>' +
+                    '<div style="font-size:12px;font-weight:700;color:var(--err);">Błędne pytania do poprawy: ' + wrongCount + '</div>' +
+                  '</div>' +
+                  '<div style="display:grid;gap:8px;">' +
+                    (dueCount > 0
+                      ? '<button type="button" class="btn btn-primary" style="width:100%;" data-start-mode="SRS_DUE">🔁 Rozpocznij powtórki SRS (' + dueCount + ')</button>'
+                      : (wrongCount > 0
+                          ? '<button type="button" class="btn btn-warn" style="width:100%;" data-start-mode="WRONG">↺ Powtórz błędne pytania (' + wrongCount + ')</button>'
+                          : '<button type="button" class="btn" style="width:100%;" disabled>✔ Brak zaległych powtórek</button>')) +
+                    (dueCount > 0 && wrongCount > 0
+                      ? '<button type="button" class="btn btn-sm" style="width:100%;" data-start-mode="WRONG">↺ Tylko błędne pytania (' + wrongCount + ')</button>'
+                      : '') +
+                  '</div>' +
+                '</div>' +
+                // Karta B: Rób nowe pytania
+                '<div class="subcard" style="padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">' +
+                  '<div>' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+                      '<strong style="font-size:16px;">✨ Rób nowe pytania</strong>' +
+                      '<span style="font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--ok-bg);color:var(--ok);">' + newAllCount + ' nowych</span>' +
+                    '</div>' +
+                    '<p style="margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.45;">Wybierz konkretny rozdział osobno lub uruchom całą pulę nowych pytań:</p>' +
+                    '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + chapterBtnsHtml + '</div>' +
+                  '</div>' +
+                  '<div>' +
+                    '<button type="button" class="btn btn-primary" style="width:100%;" data-start-mode="NEW_ALL"' + (newAllCount === 0 ? ' disabled' : '') + '>✨ Rób wszystkie nowe (' + newAllCount + ')</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          var startBtns = box.querySelectorAll('button[data-start-mode]');
+          for (var i = 0; i < startBtns.length; i++) {
+            startBtns[i].addEventListener('click', function (ev) {
+              startNewSeries(ev.currentTarget.getAttribute('data-start-mode'));
+            });
+          }
+          return;
+        }
+
+        // 2. PUSTA KOLEJKA
+        if (!queue.length) {
+          box.innerHTML =
+            '<div style="text-align:center;padding:24px 10px;">' +
+              '<div style="font-size:30px;margin-bottom:8px;">✅</div>' +
+              '<h2 style="margin:0 0 6px;font-size:18px;font-weight:800;">Brak pytań w tym zestawie</h2>' +
+              '<p style="margin:0 0 16px;font-size:13px;color:var(--muted);">Wszystkie pytania z tej puli zostały już przerobione lub dział jest odroczony.</p>' +
+              '<button type="button" id="btn-empty-start" class="btn btn-primary">← Ekran startowy</button>' +
+            '</div>';
+          document.getElementById('btn-empty-start').addEventListener('click', showStartScreen);
+          return;
+        }
+
+        // 3. EKRAN FINAŁOWY SERII
+        if (seriesFinished) {
+          var elapsedMs = (sessionFinishedMs || Date.now()) - sessionStartMs;
+          var scorePct = sessionDone > 0 ? Math.round((sessionOk / sessionDone) * 100) : 0;
+          box.innerHTML =
+            '<div style="text-align:center;padding:8px 4px;">' +
+              '<span style="display:inline-block;font-size:11px;font-weight:800;letter-spacing:0.06em;padding:4px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok);margin-bottom:10px;">SERIA UKOŃCZONA</span>' +
+              '<h2 style="margin:0 0 4px;font-size:20px;font-weight:800;">' + escapeHtml(getFilterLabel(activeFilter)) + '</h2>' +
+              '<p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Podsumowanie ukończonej serii</p>' +
+              '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:16px;text-align:left;">' +
+                '<div class="subcard" style="padding:12px;">' +
+                  '<div style="font-size:11px;color:var(--muted);">Wynik</div>' +
+                  '<div style="font-size:22px;font-weight:800;color:var(--accent);">' + scorePct + '%</div>' +
+                '</div>' +
+                '<div class="subcard" style="padding:12px;">' +
+                  '<div style="font-size:11px;color:var(--muted);">Zrobione pytania</div>' +
+                  '<div style="font-size:22px;font-weight:800;">' + sessionDone + ' / ' + queue.length + '</div>' +
+                '</div>' +
+                '<div class="subcard" style="padding:12px;">' +
+                  '<div style="font-size:11px;color:var(--muted);">Czas trwania</div>' +
+                  '<div style="font-size:18px;font-weight:800;margin-top:3px;">' + escapeHtml(formatDuration(elapsedMs)) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-bottom:18px;">' +
+                '<span style="color:var(--ok);">✔ Poprawne: ' + sessionOk + '</span>' +
+                '<span style="color:var(--err);">✘ Błędne: ' + sessionErr + '</span>' +
+                '<span style="color:var(--warn);">? Nie wiem: ' + sessionDontKnow + '</span>' +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">' +
+                '<button type="button" id="btn-fin-repeat" class="btn btn-primary">↻ Powtórz ten zestaw</button>' +
+                '<button type="button" id="btn-fin-start" class="btn">← Ekran startowy</button>' +
+                '<button type="button" id="btn-fin-save" class="btn">💾 Zapisz postęp</button>' +
+              '</div>' +
+            '</div>';
+
+          document.getElementById('btn-fin-repeat').addEventListener('click', function () { startNewSeries(activeFilter); });
+          document.getElementById('btn-fin-start').addEventListener('click', showStartScreen);
+          document.getElementById('btn-fin-save').addEventListener('click', function () { persistState(true); });
+          return;
+        }
+
+        // 4. AKTYWNE PYTANIE
+        var current = queue[qIndex];
+        var isAnswered = answeredChoice !== null;
+        var isLast = qIndex + 1 >= queue.length;
+        var keys = ['A', 'B', 'C', 'D', 'E'];
+        var optsHtml = '';
+
+        for (var k = 0; k < keys.length; k++) {
+          var letter = keys[k];
+          var cls = 'opt-btn';
+          if (isAnswered) {
+            if (letter === current.correct) {
+              cls += ' opt-ok';
+            } else if (letter === answeredChoice) {
+              cls += ' opt-err';
+            }
+          }
+          optsHtml +=
+            '<button type="button" class="' + cls + '" data-choice="' + letter + '"' + (isAnswered ? ' disabled' : '') + '>' +
+              '<span class="opt-key">' + letter + '</span>' +
+              '<span>' + escapeHtml(current.options[letter]) + '</span>' +
+            '</button>';
+        }
+
+        var feedbackHtml = '';
+        if (isAnswered) {
+          var isOkAns = answeredChoice === current.correct;
+          var badgeBg = isOkAns ? 'var(--ok-bg)' : 'var(--err-bg)';
+          var badgeCol = isOkAns ? 'var(--ok)' : 'var(--err)';
+          var badgeTxt = isOkAns ? '✔ Poprawna odpowiedź' : (answeredChoice === 'DONT_KNOW' ? '? Oznaczono jako „Nie wiem” · Klucz: ' + current.correct : '✘ Błędna odpowiedź · Klucz: ' + current.correct);
+          var srsTxt = srsDaysJustSet ? ' · Następna powtórka SRS za ' + srsDaysJustSet + (srsDaysJustSet === 1 ? ' dzień' : ' dni') : '';
+
+          feedbackHtml =
+            '<div style="margin-top:14px;padding:14px;border-radius:12px;background:' + badgeBg + ';border:1px solid ' + badgeCol + ';">' +
+              '<div style="font-size:13px;font-weight:800;color:' + badgeCol + ';margin-bottom:6px;">' + escapeHtml(badgeTxt + srsTxt) + '</div>' +
+              '<div style="font-size:13px;line-height:1.5;margin-bottom:6px;">' + escapeHtml(current.explanation) + '</div>' +
+              '<div style="font-size:11px;color:var(--muted);font-weight:600;">Źródło: ' + escapeHtml(current.source) + '</div>' +
+            '</div>';
+        }
+
+        box.innerHTML =
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
+            '<button type="button" id="btn-back-start" class="btn btn-sm">← Ekran startowy</button>' +
+            '<span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);">' +
+              escapeHtml(getFilterLabel(current.chapter) + ' · ' + current.id) +
+            '</span>' +
+          '</div>' +
+          '<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">Pytanie ' + (qIndex + 1) + ' z ' + queue.length + ' · ' + escapeHtml(current.section) + '</div>' +
+          '<h2 style="margin:0 0 14px;font-size:16px;font-weight:800;line-height:1.45;">' + escapeHtml(current.question) + '</h2>' +
+          '<div>' + optsHtml + '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;">' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+              '<button type="button" id="btn-prev-q" class="btn btn-sm"' + (qIndex === 0 ? ' disabled' : '') + '>← Poprzednie</button>' +
+              '<button type="button" id="btn-dont-know" class="btn btn-sm btn-warn"' + (isAnswered ? ' disabled' : '') + '>? Nie wiem</button>' +
+              '<label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;">' +
+                '<input type="checkbox" id="chk-uncertain"' + (uncertainFlag ? ' checked' : '') + (isAnswered ? ' disabled' : '') + ' /> Nie jestem pewien' +
+              '</label>' +
+            '</div>' +
+            (isAnswered
+              ? '<button type="button" id="btn-next-q" class="btn btn-primary">' + (isLast ? 'Zakończ serię →' : 'Następne pytanie →') + '</button>'
+              : '') +
+          '</div>' +
+          feedbackHtml;
+
+        // Zdarzenia karty pytania
+        document.getElementById('btn-back-start').addEventListener('click', showStartScreen);
+        document.getElementById('btn-prev-q').addEventListener('click', prevQuestion);
+        document.getElementById('btn-dont-know').addEventListener('click', function () { submitAnswer('DONT_KNOW'); });
+
+        var chk = document.getElementById('chk-uncertain');
+        if (chk) {
+          chk.addEventListener('change', function (ev) {
+            uncertainFlag = !!ev.target.checked;
+          });
+        }
+
+        var optBtns = box.querySelectorAll('button[data-choice]');
+        for (var o = 0; o < optBtns.length; o++) {
+          optBtns[o].addEventListener('click', function (ev) {
+            submitAnswer(ev.currentTarget.getAttribute('data-choice'));
+          });
+        }
+
+        var nextBtn = document.getElementById('btn-next-q');
+        if (nextBtn) nextBtn.addEventListener('click', advanceQuestion);
+      }
+
+      // Renderowanie widoku Działy i zagadnienia
+      function renderChaptersView() {
+        var list = document.getElementById('chapters-list');
+        if (!list) return;
+        var html = '';
+
+        for (var i = 0; i < CHAPTERS.length; i++) {
+          var ch = CHAPTERS[i];
+          var chQs = QUESTIONS.filter(function (x) { return x.chapter === ch.key; });
+          var doneInCh = chQs.filter(function (x) { return !!state.srs[x.id]; }).length;
+          var pct = chQs.length > 0 ? Math.round((doneInCh / chQs.length) * 100) : 0;
+          var snoozed = isChapterSnoozed(ch.key);
+
+          html +=
+            '<div class="card" style="padding:16px;' + (snoozed ? 'opacity:0.65;' : '') + '">' +
+              '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">' +
+                '<div>' +
+                  '<div style="font-size:15px;font-weight:800;">' + escapeHtml(ch.title) + (snoozed ? ' <span style="font-size:11px;color:var(--warn);">(Odroczony 30 dni)</span>' : '') + '</div>' +
+                  '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' + escapeHtml(ch.subtitle) + '</div>' +
+                '</div>' +
+                '<span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);">' + doneInCh + ' / ' + chQs.length + ' (' + pct + '%)</span>' +
+              '</div>' +
+              '<div style="height:7px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-bottom:12px;">' +
+                '<div style="height:100%;width:' + pct + '%;background:var(--accent);border-radius:999px;"></div>' +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-run-ch="' + ch.key + '">▶ Rozpocznij rozdział (' + chQs.length + ')</button>' +
+                '<button type="button" class="btn btn-sm" data-run-new="' + ch.key + '">✨ Tylko nowe (' + (chQs.length - doneInCh) + ')</button>' +
+                '<button type="button" class="btn btn-sm" data-snooze-ch="' + ch.key + '">' + (snoozed ? '▶ Wznów dział' : '⏸ Odroczenie na 30 dni') + '</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        list.innerHTML = html;
+
+        var runBtns = list.querySelectorAll('button[data-run-ch]');
+        for (var r = 0; r < runBtns.length; r++) {
+          runBtns[r].addEventListener('click', function (ev) {
+            startNewSeries(ev.currentTarget.getAttribute('data-run-ch'));
+          });
+        }
+        var newBtns = list.querySelectorAll('button[data-run-new]');
+        for (var n = 0; n < newBtns.length; n++) {
+          newBtns[n].addEventListener('click', function (ev) {
+            startNewSeries('NEW_' + ev.currentTarget.getAttribute('data-run-new'));
+          });
+        }
+        var snoozeBtns = list.querySelectorAll('button[data-snooze-ch]');
+        for (var s = 0; s < snoozeBtns.length; s++) {
+          snoozeBtns[s].addEventListener('click', function (ev) {
+            toggleSnoozeChapter(ev.currentTarget.getAttribute('data-snooze-ch'));
+          });
+        }
+      }
+
+      // Renderowanie Harmonogramu CEM (1–10)
+      function renderCemView() {
+        var list = document.getElementById('cem-list');
+        if (!list) return;
+        var html = '';
+
+        for (var i = 0; i < CEM_BLOCKS.length; i++) {
+          var blk = CEM_BLOCKS[i];
+          var isOpen = !!openCemBlocks[blk.id];
+          var checkedCnt = 0;
+          for (var j = 0; j < blk.items.length; j++) {
+            if (state.cemChecked[blk.id + '-' + j]) checkedCnt += 1;
+          }
+
+          var itemsHtml = '';
+          if (isOpen) {
+            itemsHtml = '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:grid;gap:8px;">';
+            for (var k = 0; k < blk.items.length; k++) {
+              var itemKey = blk.id + '-' + k;
+              var isChk = !!state.cemChecked[itemKey];
+              itemsHtml +=
+                '<label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;">' +
+                  '<input type="checkbox" data-cem-item="' + itemKey + '"' + (isChk ? ' checked' : '') + ' style="margin-top:3px;" />' +
+                  '<span style="' + (isChk ? 'text-decoration:line-through;color:var(--muted);' : '') + '">' + escapeHtml(blk.items[k]) + '</span>' +
+                '</label>';
+            }
+            itemsHtml += '</div>';
+          }
+
+          html +=
+            '<div class="card" style="padding:14px;">' +
+              '<button type="button" data-cem-toggle="' + blk.id + '" style="width:100%;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0;">' +
+                '<span style="font-size:14px;font-weight:800;">' + escapeHtml(blk.title) + '</span>' +
+                '<span style="font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;">' + checkedCnt + '/' + blk.items.length + ' ' + (isOpen ? '▲' : '▼') + '</span>' +
+              '</button>' +
+              itemsHtml +
+            '</div>';
+        }
+
+        list.innerHTML = html;
+
+        var toggles = list.querySelectorAll('button[data-cem-toggle]');
+        for (var t = 0; t < toggles.length; t++) {
+          toggles[t].addEventListener('click', function (ev) {
+            var id = ev.currentTarget.getAttribute('data-cem-toggle');
+            openCemBlocks[id] = !openCemBlocks[id];
+            renderCemView();
+          });
+        }
+
+        var chks = list.querySelectorAll('input[data-cem-item]');
+        for (var c = 0; c < chks.length; c++) {
+          chks[c].addEventListener('change', function (ev) {
+            var key = ev.target.getAttribute('data-cem-item');
+            state.cemChecked[key] = !!ev.target.checked;
+            persistState(false);
+            renderCemView();
+          });
+        }
+      }
+
+      // Eksport, import i dwustopniowy reset (bez alert/confirm)
+      function exportBackupJson() {
+        try {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'pes-study-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Pobrano kopię zapasową JSON');
+        } catch (e) {
+          showToast('Nie udało się wyeksportować pliku');
+        }
+      }
+
+      function importBackupJson(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(String(ev.target.result || ''));
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+            state = Object.assign(defaultState(), parsed);
+            applyTheme();
+            persistState(false);
+            refreshStats();
+            renderChaptersView();
+            renderCemView();
+            showStartScreen();
+            showToast('Zaimportowano kopię zapasową');
+          } catch (err) {
+            showToast('Nieprawidłowy plik JSON');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function renderResetControls() {
+        var box = document.getElementById('reset-controls');
+        if (!box) return;
+        if (!resetArmed) {
+          box.innerHTML = '<button type="button" id="btn-reset-arm" class="btn btn-danger">🗑️ Wyzeruj postępy</button>';
+          document.getElementById('btn-reset-arm').addEventListener('click', function () {
+            resetArmed = true;
+            renderResetControls();
+          });
+        } else {
+          box.innerHTML =
+            '<span style="font-size:12px;font-weight:700;color:var(--err);">Na pewno wyzerować wszystkie postępy?</span>' +
+            '<button type="button" id="btn-reset-confirm" class="btn btn-danger btn-sm">Tak, wyzeruj</button>' +
+            '<button type="button" id="btn-reset-cancel" class="btn btn-sm">Anuluj</button>';
+          document.getElementById('btn-reset-confirm').addEventListener('click', function () {
+            var currentTheme = state.theme;
+            state = defaultState();
+            state.theme = currentTheme;
+            resetArmed = false;
+            persistState(false);
+            refreshStats();
+            renderChaptersView();
+            renderCemView();
+            renderResetControls();
+            showStartScreen();
+            showToast('Wyzerowano wszystkie postępy');
+          });
+          document.getElementById('btn-reset-cancel').addEventListener('click', function () {
+            resetArmed = false;
+            renderResetControls();
+          });
+        }
+      }
+
+      // Inicjalizacja aplikacji po załadowaniu DOM
+      document.addEventListener('DOMContentLoaded', function () {
+        loadState();
+        applyTheme();
+        refreshStats();
+        renderResetControls();
+
+        document.getElementById('btn-open-drawer').addEventListener('click', openDrawer);
+        document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+        document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+        document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+        document.getElementById('btn-quick-save').addEventListener('click', function () { persistState(true); });
+        document.getElementById('btn-backup-save').addEventListener('click', function () { persistState(true); });
+        document.getElementById('btn-backup-export').addEventListener('click', exportBackupJson);
+        document.getElementById('input-backup-import').addEventListener('change', function (ev) {
+          importBackupJson(ev.target.files && ev.target.files[0]);
+          ev.target.value = '';
+        });
+
+        var navBtns = document.querySelectorAll('.nav-item[data-view]');
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].addEventListener('click', function (ev) {
+            navigateTo(ev.currentTarget.getAttribute('data-view'));
+          });
+        }
+
+        // Start zawsze na Ekranie startowym
+        showStartScreen();
+      });
+    })();
+  </script>
+</body>
+</html>
